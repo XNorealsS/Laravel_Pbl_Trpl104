@@ -14,7 +14,7 @@
   <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
   
   <!-- Stylesheet Auth -->
-  <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/auth.css') }}?v={{ filemtime(public_path('css/auth.css')) }}">
 </head>
 <body class="auth-body">
 
@@ -167,6 +167,50 @@
     </div>
   </div>
 
+  @if(session('seller_registered'))
+    @php($reg = session('seller_registered'))
+    <div class="auth-modal-backdrop" id="sellerRegisteredModal" role="dialog" aria-modal="true" aria-labelledby="sellerPendingModalTitle">
+      <div class="auth-modal-card">
+        <div class="auth-modal-top">
+          <div class="auth-modal-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+          <button type="button" class="auth-modal-close" id="btnDismissSellerModal" aria-label="Tutup pemberitahuan">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <h3 class="auth-modal-title" id="sellerPendingModalTitle">Pendaftaran Akun Seller Diterima</h3>
+        <p class="auth-modal-desc">
+          Pengajuan lapak <strong>{{ $reg['nama_usaha'] ?? 'UMKM Anda' }}</strong> sedang dalam proses verifikasi admin. Silakan tunggu maksimal <strong>1x24 jam</strong> sampai akun Anda aktif.
+        </p>
+
+        <div class="auth-modal-info">
+          @if(!empty($reg['email']))
+            <div class="auth-modal-info-row">
+              <span>Email terdaftar</span>
+              <strong>{{ $reg['email'] }}</strong>
+            </div>
+          @endif
+          <p class="auth-modal-info-note">
+            Setelah disetujui admin, Anda dapat masuk ke Dashboard Seller menggunakan email dan kata sandi yang telah didaftarkan.
+          </p>
+        </div>
+
+        <div class="auth-modal-actions">
+          <a href="{{ route('landing') }}" class="auth-modal-btn-secondary">Kembali ke Beranda</a>
+          <button type="button" class="auth-modal-btn-primary" id="btnCloseSellerModal">Mengerti</button>
+        </div>
+      </div>
+    </div>
+  @endif
+
   <!-- Script Sederhana untuk Toggle Password -->
   <script>
     const toggleBtn = document.getElementById('togglePasswordBtn');
@@ -178,6 +222,32 @@
         const isPassword = passwordInput.getAttribute('type') === 'password';
         passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
         eyeIcon.className = isPassword ? 'bx bx-hide' : 'bx bx-show';
+      });
+    }
+
+    const sellerModal = document.getElementById('sellerRegisteredModal');
+    const btnCloseSellerModal = document.getElementById('btnCloseSellerModal');
+    const btnDismissSellerModal = document.getElementById('btnDismissSellerModal');
+
+    if (sellerModal) {
+      const closeSellerModal = function() {
+        sellerModal.style.display = 'none';
+      };
+
+      if (btnCloseSellerModal) {
+        btnCloseSellerModal.focus();
+        btnCloseSellerModal.addEventListener('click', closeSellerModal);
+      }
+      if (btnDismissSellerModal) {
+        btnDismissSellerModal.addEventListener('click', closeSellerModal);
+      }
+      sellerModal.addEventListener('click', function(e) {
+        if (e.target === sellerModal) closeSellerModal();
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && sellerModal.style.display !== 'none') {
+          closeSellerModal();
+        }
       });
     }
   </script>

@@ -68,7 +68,7 @@ class UmkmController extends Controller
 
         $lapak = $query->orderBy('nama_usaha')->get();
 
-        // Ambil satu foto menu nyata per kategori untuk kartu kategori
+        // Ambil satu foto menu per kategori untuk kartu kategori
         $fotoKategori = Produk::whereNotNull('foto_produk')
             ->whereHas('umkm', function ($u) {
                 $u->tampil();

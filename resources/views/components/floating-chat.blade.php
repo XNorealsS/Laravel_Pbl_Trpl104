@@ -102,50 +102,72 @@
     {{-- Header Customer Support untuk Pengguna yang Sudah Login --}}
     <div class="chat-drawer-head support-drawer-head">
       <div class="support-head-profile">
-        <div class="support-agent-avatar">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <div class="support-agent-avatar" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
             <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
           </svg>
-          <span class="support-online-dot" title="Tim Support Online"></span>
         </div>
         <div class="chat-drawer-head-info">
-          <strong id="chatTargetName">Customer Support JajanRia</strong>
-          <span id="chatTargetArea" class="support-head-sub">Pusat Bantuan & Layanan Pengguna</span>
+          <strong id="chatTargetName">Bantuan JajanRia</strong>
+          <span id="chatTargetArea" class="support-head-sub">Verifikasi pembayaran &amp; kendala pesanan</span>
         </div>
       </div>
-      <div style="display: flex; align-items: center; gap: 6px;">
-        <button type="button" class="chat-close-btn" id="btnCloseChat" aria-label="Tutup customer support">&times;</button>
-      </div>
+      <button type="button" class="chat-close-btn support-close-btn" id="btnCloseChat" aria-label="Tutup jendela bantuan">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
     </div>
 
-    {{-- Support Quick Pills (Bantuan Cepat) --}}
-    <div class="support-quick-pills" id="supportQuickPills">
-      <button type="button" class="quick-pill-btn" onclick="window.kirimPesanQuickSupport('Status verifikasi bukti transfer pembayaran saya')">
-        💳 Status Verifikasi
-      </button>
-      <button type="button" class="quick-pill-btn" onclick="window.kirimPesanQuickSupport('Bagaimana cara upload bukti transfer?')">
-        📸 Cara Upload Bukti
-      </button>
-      <button type="button" class="quick-pill-btn" onclick="window.kirimPesanQuickSupport('Saya mengalami kendala pada pesanan saya')">
-        ⚠️ Kendala Pesanan
-      </button>
+    {{-- Topik Cepat Bantuan --}}
+    <div class="support-quick-pills" id="supportQuickPills" aria-label="Topik bantuan cepat">
+      <span class="support-quick-label">Topik cepat</span>
+      <div class="support-quick-list">
+        <button type="button" class="quick-pill-btn" onclick="window.kirimPesanQuickSupport('Saya ingin menanyakan status verifikasi bukti transfer pesanan saya.')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+          <span>Status verifikasi</span>
+        </button>
+        <button type="button" class="quick-pill-btn" onclick="window.kirimPesanQuickSupport('Bagaimana cara mengunggah bukti transfer pembayaran?')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>Cara unggah bukti</span>
+        </button>
+        <button type="button" class="quick-pill-btn" onclick="window.kirimPesanQuickSupport('Saya mengalami kendala pada pesanan saya.')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span>Kendala pesanan</span>
+        </button>
+      </div>
     </div>
 
     {{-- Riwayat Pesan Customer Support --}}
-    <div class="chat-messages-body" id="chatMessagesBody">
-      <div style="text-align: center; color: var(--muted); font-size: .85rem; padding-top: 40px;">
-        Memuat percakapan bantuan...
-      </div>
+    <div class="chat-messages-body support-messages-body" id="chatMessagesBody" aria-live="polite">
+      <div class="support-state-msg">Memuat riwayat pesan bantuan...</div>
     </div>
 
+    <div class="support-feedback-bar" id="supportFeedbackBar" role="alert" style="display: none;"></div>
+
     {{-- Formulir Kirim Pesan Support --}}
-    <form class="chat-input-bar" id="chatInputForm">
+    <form class="chat-input-bar support-input-bar" id="chatInputForm">
       @csrf
-      <input type="text" id="chatInputText" placeholder="Ketik pertanyaan atau kendala..." aria-label="Ketik pesan bantuan" required>
-      <button type="submit" class="chat-send-btn">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-        <span>Kirim</span>
+      <input type="text" id="chatInputText" placeholder="Tulis pertanyaan atau nomor pesanan..." aria-label="Tulis pesan bantuan" required>
+      <button type="submit" class="chat-send-btn support-send-btn" id="btnSendSupport">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+        <span id="btnSendSupportText">Kirim</span>
       </button>
     </form>
   @endif
@@ -431,16 +453,29 @@
       closeNavMenu();
       closeChatDrawer();
       closeHistoryDrawer();
+      if (reviewModal) reviewModal.style.display = 'none';
+      if (proofModal) proofModal.style.display = 'none';
     }
   });
 
-  // Bantuan Cepat (FAQ Quick Pills)
-  window.kirimPesanQuickSupport = function(teks) {
-    const input = document.getElementById('chatInputText');
-    if (input) {
-      input.value = teks;
-      kirimSupportMessage(teks);
+  const supportFeedbackBar = document.getElementById('supportFeedbackBar');
+  const btnSendSupport = document.getElementById('btnSendSupport');
+  const btnSendSupportText = document.getElementById('btnSendSupportText');
+
+  function showSupportFeedback(msg) {
+    if (!supportFeedbackBar) return;
+    if (!msg) {
+      supportFeedbackBar.textContent = '';
+      supportFeedbackBar.style.display = 'none';
+      return;
     }
+    supportFeedbackBar.textContent = msg;
+    supportFeedbackBar.style.display = 'block';
+  }
+
+  // Bantuan Cepat (Topik Cepat)
+  window.kirimPesanQuickSupport = function(teks) {
+    kirimSupportMessage(teks);
   };
 
   // Muat Pesan Customer Support
@@ -448,7 +483,8 @@
     if (!messagesBody) return;
     if (!isLoggedIn) return;
 
-    messagesBody.innerHTML = '<div style="text-align: center; color: var(--muted); font-size: .85rem; padding-top: 40px;">Memuat percakapan bantuan...</div>';
+    showSupportFeedback('');
+    messagesBody.innerHTML = '<div class="support-state-msg">Memuat riwayat pesan bantuan...</div>';
 
     fetch("{{ route('api.support.messages') }}")
       .then(r => {
@@ -456,62 +492,96 @@
           window.location.reload();
           return null;
         }
+        if (!r.ok) {
+          throw new Error('HTTP ' + r.status);
+        }
         return r.json();
       })
       .then(res => {
         if (!res) return;
         if (res.status === 'success') {
           messagesBody.innerHTML = '';
-
-          // Bubble pesan sambutan resmi Tim Customer Support
-          const welcomeBubble = document.createElement('div');
-          welcomeBubble.className = 'chat-bubble theirs support-welcome-bubble';
-          welcomeBubble.innerHTML = `
-            <div style="font-weight: 700; color: #2E8B3D; margin-bottom: 4px; display: flex; align-items: center; gap: 5px;">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              <span>Tim Layanan Bantuan JajanRia</span>
-            </div>
-            <div style="font-size: 0.82rem; line-height: 1.45;">
-              Halo 👋 Selamat datang di Customer Support JajanRia! Jika Anda memiliki pertanyaan seputar verifikasi bukti transfer, pesanan lapak, atau kendala aplikasi, silakan sampaikan di sini. Tim kami siap membantu Anda.
-            </div>
-            <span class="chat-time">Online</span>
-          `;
-          messagesBody.appendChild(welcomeBubble);
-
           const msgs = res.messages || [];
+
+          const introCard = document.createElement('div');
+          introCard.className = 'support-intro-card';
+          introCard.innerHTML = `
+            <div class="support-intro-title">Ada kendala dengan pesanan atau pembayaran?</div>
+            <p class="support-intro-text">Tanyakan status verifikasi bukti transfer, pesanan di lapak, atau kendala akun. Pesan Anda langsung masuk ke admin JajanRia.</p>
+            ${msgs.length === 0 ? '<div class="support-intro-hint">Pilih topik cepat di atas atau tulis pertanyaan di kolom bawah.</div>' : ''}
+          `;
+          messagesBody.appendChild(introCard);
+
           msgs.forEach(m => {
             const b = document.createElement('div');
             const isUser = m.pengirim === 'pengunjung';
             b.className = 'chat-bubble ' + (isUser ? 'mine' : 'theirs');
 
-            let bubbleContent = '';
             if (!isUser) {
-              bubbleContent += '<div style="font-size: 0.72rem; font-weight: 700; color: #2E8B3D; margin-bottom: 2px;">Admin Support</div>';
-            }
-            if (m.lampiran_url) {
-              bubbleContent += '<div style="white-space:pre-line; margin-bottom: 6px;">' + m.isi_pesan + '</div>'
-                + '<div class="bubble-img-proof"><a href="' + m.lampiran_url + '" target="_blank" rel="noopener"><img src="' + m.lampiran_url + '" alt="Lampiran"></a></div>';
-            } else {
-              bubbleContent += '<div style="white-space:pre-line;">' + m.isi_pesan + '</div>';
+              const sender = document.createElement('div');
+              sender.className = 'support-sender-label';
+              sender.textContent = 'Admin JajanRia';
+              b.appendChild(sender);
             }
 
-            b.innerHTML = bubbleContent + '<span class="chat-time">' + m.waktu + '</span>';
+            const bodyText = document.createElement('div');
+            bodyText.className = 'chat-bubble-text';
+            bodyText.textContent = m.isi_pesan || '';
+            b.appendChild(bodyText);
+
+            if (m.lampiran_url) {
+              const wrap = document.createElement('div');
+              wrap.className = 'bubble-img-proof';
+              const link = document.createElement('a');
+              link.href = m.lampiran_url;
+              link.target = '_blank';
+              link.rel = 'noopener';
+              const img = document.createElement('img');
+              img.src = m.lampiran_url;
+              img.alt = 'Lampiran bantuan';
+              link.appendChild(img);
+              wrap.appendChild(link);
+              b.appendChild(wrap);
+            }
+
+            const timeEl = document.createElement('span');
+            timeEl.className = 'chat-time';
+            timeEl.textContent = m.waktu || '';
+            b.appendChild(timeEl);
+
             messagesBody.appendChild(b);
           });
 
           messagesBody.scrollTop = messagesBody.scrollHeight;
+        } else {
+          throw new Error(res.message || 'Gagal memuat pesan');
         }
       })
       .catch(() => {
-        if (messagesBody) messagesBody.innerHTML = '<div style="text-align:center;color:var(--danger);font-size:.85rem;padding-top:20px;">Gagal memuat pesan bantuan.</div>';
+        if (!messagesBody) return;
+        messagesBody.innerHTML = '';
+        const errBox = document.createElement('div');
+        errBox.className = 'support-error-state';
+        const errText = document.createElement('p');
+        errText.textContent = 'Gagal memuat percakapan bantuan. Periksa koneksi Anda lalu coba lagi.';
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'support-retry-btn';
+        retryBtn.textContent = 'Coba lagi';
+        retryBtn.addEventListener('click', loadSupportMessages);
+        errBox.appendChild(errText);
+        errBox.appendChild(retryBtn);
+        messagesBody.appendChild(errBox);
       });
   }
 
   // Kirim Pesan Customer Support
   function kirimSupportMessage(text) {
     if (!text) return;
+    showSupportFeedback('');
     const input = document.getElementById('chatInputText');
-    if (input) input.value = '';
+    if (btnSendSupport) btnSendSupport.disabled = true;
+    if (btnSendSupportText) btnSendSupportText.textContent = 'Mengirim...';
 
     fetch("{{ route('api.support.send') }}", {
       method: 'POST',
@@ -525,21 +595,30 @@
     })
     .then(r => {
       if (r.status === 401) {
-        alert('Silakan masuk dengan akun Google terlebih dahulu.');
+        showSupportFeedback('Sesi Anda berakhir. Silakan masuk kembali dengan akun Google.');
         window.location.reload();
         return null;
+      }
+      if (!r.ok) {
+        throw new Error('HTTP ' + r.status);
       }
       return r.json();
     })
     .then(res => {
-      if (res && res.status === 'success') {
+      if (btnSendSupport) btnSendSupport.disabled = false;
+      if (btnSendSupportText) btnSendSupportText.textContent = 'Kirim';
+      if (!res) return;
+      if (res.status === 'success') {
+        if (input) input.value = '';
         loadSupportMessages();
       } else {
-        alert(res?.message || 'Gagal mengirim pesan.');
+        showSupportFeedback(res.message || 'Gagal mengirim pesan. Silakan coba lagi.');
       }
     })
     .catch(() => {
-      alert('Gagal mengirim pesan bantuan.');
+      if (btnSendSupport) btnSendSupport.disabled = false;
+      if (btnSendSupportText) btnSendSupportText.textContent = 'Kirim';
+      showSupportFeedback('Koneksi bermasalah. Pesan belum terkirim, silakan coba lagi.');
     });
   }
 
@@ -818,7 +897,7 @@
 
             let reviewBtnHtml = '';
             if (isSelesai && o.status_pembayaran === 'lunas' && !o.sudah_ulasan) {
-              reviewBtnHtml = `<button type="button" class="btn-history-review" onclick="window.triggerReviewDariHistory(${o.id_pesanan})">⭐ Beri Penilaian</button>`;
+              reviewBtnHtml = `<button type="button" class="btn-history-review" onclick="window.triggerReviewDariHistory(${o.id_pesanan})"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Beri Penilaian</span></button>`;
             }
 
             const supportBtnHtml = `<button type="button" class="btn-history-support" onclick="window.bukaSupportDariPesanan(${o.id_pesanan})">

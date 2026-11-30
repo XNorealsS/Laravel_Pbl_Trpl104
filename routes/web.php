@@ -42,7 +42,6 @@ Route::prefix('api')->group(function () {
     Route::get('/support/messages', [ChatController::class, 'getSupportMessages'])->name('api.support.messages');
     Route::post('/support/send', [ChatController::class, 'sendSupportMessage'])->name('api.support.send');
 
-    // Alias rute lama untuk kompatibilitas frontend
     Route::get('/chat/conversations', [ChatController::class, 'getConversations'])->name('api.chat.conversations');
     Route::get('/chat/history', [ChatController::class, 'getOrderHistory'])->name('api.chat.history');
     Route::get('/chat/{idUmkm}', [ChatController::class, 'getMessages'])->name('api.chat.messages');

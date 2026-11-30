@@ -149,7 +149,11 @@ class AuthController extends Controller
         ]);
 
         return redirect()->route('login')
-            ->with('success', 'Pendaftaran Mitra UMKM berhasil! Akun Anda sedang menunggu verifikasi Administrator.');
+            ->with('seller_registered', [
+                'nama_usaha' => $data['nama_usaha'],
+                'email' => $data['email'],
+            ])
+            ->with('success', 'Pendaftaran akun seller berhasil dikirim. Silakan tunggu verifikasi admin maksimal 1x24 jam.');
     }
 
     public function firebaseGoogleLogin(Request $request)
