@@ -74,9 +74,17 @@
       </div>
 
       <!-- Sidebar User Footer -->
+      @php
+        $sellerAvatarUrl = $umkm->pemilik?->foto_profil_url;
+        $sellerInitial = strtoupper(mb_substr($umkm->nama_usaha, 0, 1));
+      @endphp
       <div class="panel-sidebar-footer">
         <div class="panel-user-box">
-          <img class="panel-user-avatar" src="{{ $umkm->foto_url ?? 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=100&auto=format&fit=crop&q=80' }}" alt="{{ $umkm->nama_usaha }}" onerror="this.src='https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=100'">
+          @if($sellerAvatarUrl)
+            <img class="panel-user-avatar" src="{{ $sellerAvatarUrl }}" alt="Foto profil {{ $umkm->nama_usaha }}">
+          @else
+            <div class="panel-user-avatar" aria-hidden="true">{{ $sellerInitial }}</div>
+          @endif
           <div style="min-width: 0;">
             <h5 class="panel-user-name" id="sellerStoreName">{{ Str::limit($umkm->nama_usaha, 16) }}</h5>
             <span class="panel-user-sub">Mitra Terverifikasi</span>
@@ -105,7 +113,11 @@
           </span>
 
           <div class="navbar-user-chip">
-            <img class="navbar-user-avatar" src="{{ $umkm->foto_url ?? 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=100&auto=format&fit=crop&q=80' }}" alt="Logo Lapak" onerror="this.src='https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=100'">
+            @if($sellerAvatarUrl)
+              <img class="navbar-user-avatar" src="{{ $sellerAvatarUrl }}" alt="Foto profil {{ $umkm->nama_usaha }}">
+            @else
+              <div class="navbar-user-avatar" aria-hidden="true">{{ $sellerInitial }}</div>
+            @endif
             <div class="navbar-user-meta">
               <span class="navbar-user-name">{{ Str::limit($umkm->nama_usaha, 18) }}</span>
               <span class="navbar-user-role">Mitra Seller UMKM</span>
@@ -618,9 +630,16 @@
                   <textarea name="deskripsi" id="storeDescInput" class="panel-input" rows="4">{{ $umkm->deskripsi }}</textarea>
                 </div>
 
-                <div class="panel-form-full">
+                <div>
                   <label class="form-label" for="storePhotoUrlInput">Tautan Foto Banner Lapak (URL)</label>
-                  <input type="url" name="foto_url" id="storePhotoUrlInput" class="panel-input" value="{{ $umkm->foto_url }}" placeholder="https://example.com/foto-warung.jpg">
+                  <input type="url" name="foto_url" id="storePhotoUrlInput" class="panel-input" value="{{ $umkm->foto_url }}" placeholder="https://example.com/banner-lapak.jpg">
+                  <small style="display: block; margin-top: 4px; font-size: 0.75rem; color: #6C757D;">Tampil di kartu katalog dan banner atas halaman lapak.</small>
+                </div>
+
+                <div>
+                  <label class="form-label" for="sellerAvatarUrlInput">Tautan Foto Profil Seller / Logo (URL)</label>
+                  <input type="url" name="foto_profil_url" id="sellerAvatarUrlInput" class="panel-input" value="{{ $umkm->pemilik?->foto_profil_url }}" placeholder="https://example.com/foto-profil.jpg">
+                  <small style="display: block; margin-top: 4px; font-size: 0.75rem; color: #6C757D;">Tampil di avatar dasbor seller dan logo lapak, terpisah dari banner.</small>
                 </div>
 
                 <div class="panel-form-full" style="margin-top: 10px;">

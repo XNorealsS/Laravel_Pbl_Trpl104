@@ -11,7 +11,7 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
-        if (session()->has('user')) {
+        if (session()->has('user') && !session()->has('seller_registered')) {
             return $this->redirectByRole((string) session('user.role'));
         }
 
@@ -147,6 +147,9 @@ class AuthController extends Controller
             'kontak' => $data['kontak'],
             'foto_usaha' => $fotoPath,
         ]);
+
+        // Bersihkan sesi login lama (jika ada) agar tidak langsung masuk ke dashboard
+        session()->forget('user');
 
         return redirect()->route('login')
             ->with('seller_registered', [

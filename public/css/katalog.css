@@ -1339,10 +1339,11 @@ svg { display: block; flex: none; }
   font-size: 0.75rem;
   color: #9ca3af;
 }
-.review-stars {
-  color: var(--star);
-  font-size: 0.95rem;
-  letter-spacing: 1px;
+.store-review-card .review-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
 }
 .store-review-comment {
   font-size: 0.86rem;
@@ -1698,10 +1699,10 @@ svg { display: block; flex: none; }
   background: #fff; border-radius: 16px; max-width: 420px; width: 100%;
   padding: 24px; box-shadow: 0 20px 45px rgba(0,0,0,0.2);
 }
-.review-stars {
-  display: flex; gap: 6px; font-size: 2rem; color: #d1d5db; cursor: pointer; margin: 12px 0;
+.review-modal-card .review-stars {
+  display: flex; justify-content: center; gap: 6px; font-size: 2rem; color: #d1d5db; cursor: pointer; margin: 12px 0;
 }
-.review-stars .star-btn.active { color: var(--star); }
+.review-modal-card .review-stars .star-btn.active { color: var(--star); }
 .review-modal-card textarea {
   width: 100%; min-height: 85px; border: 1px solid var(--border); border-radius: 10px;
   padding: 10px; font-size: .88rem; outline: none; margin-bottom: 14px; resize: vertical;

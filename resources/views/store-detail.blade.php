@@ -30,8 +30,8 @@
       <div class="store-identity-row">
         <div class="store-avatar">
           <div class="store-avatar-initial">{{ strtoupper(mb_substr($umkm->nama_usaha, 0, 1)) }}</div>
-          @if($umkm->foto_url)
-            <img src="{{ $umkm->foto_url }}" alt="{{ $umkm->nama_usaha }}" class="store-avatar-img" onerror="this.remove()">
+          @if($umkm->pemilik?->foto_profil_url)
+            <img src="{{ $umkm->pemilik->foto_profil_url }}" alt="Logo {{ $umkm->nama_usaha }}" class="store-avatar-img" onerror="this.remove()">
           @endif
         </div>
         <div class="store-title-meta">
@@ -203,8 +203,13 @@
               <div class="reviewer-date">{{ $r->created_at->translatedFormat('d M Y') }}</div>
             </div>
           </div>
-          <div class="review-stars">
-            {{ str_repeat('★', $r->rating) }}<span style="color: #d1d5db;">{{ str_repeat('★', 5 - $r->rating) }}</span>
+          @php $starRating = max(0, min(5, (int) $r->rating)); @endphp
+          <div class="review-stars" aria-label="Rating {{ $starRating }} dari 5">
+            @for($i = 1; $i <= 5; $i++)
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="{{ $i <= $starRating ? '#f59e0b' : '#d1d5db' }}" aria-hidden="true">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+            @endfor
           </div>
         </div>
 

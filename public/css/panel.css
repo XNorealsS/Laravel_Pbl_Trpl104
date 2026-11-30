@@ -255,6 +255,13 @@ body.panel-body {
   object-fit: cover;
   border: 2px solid rgba(255, 255, 255, 0.4);
   background: #FFFFFF;
+  color: var(--admin-green);
+  font-weight: 700;
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .panel-user-name {
@@ -401,6 +408,7 @@ body.panel-body {
   align-items: center;
   justify-content: center;
   object-fit: cover;
+  flex-shrink: 0;
 }
 
 .navbar-user-meta {

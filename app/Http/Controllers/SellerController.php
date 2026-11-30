@@ -69,21 +69,12 @@ class SellerController extends Controller
             'kontak' => 'required|string|max:30',
             'deskripsi' => 'nullable|string',
             'foto_url' => 'nullable|url|max:255',
+            'foto_profil_url' => 'nullable|url|max:255',
         ]);
 
-        $fotoUsaha = $umkm->foto_usaha;
-        if ($request->filled('foto_url')) {
-            $rawUrl = trim((string) $data['foto_url']);
-            $basePrefix = rtrim(url('/'), '/') . '/';
-
-            // Simpan path relatif jika URL mengarah ke storage lokal aplikasi
-            if (str_starts_with($rawUrl, $basePrefix)) {
-                $relPath = ltrim(substr($rawUrl, strlen($basePrefix)), '/');
-                $fotoUsaha = str_starts_with($relPath, 'storage/') ? substr($relPath, strlen('storage/')) : $relPath;
-            } else {
-                $fotoUsaha = $rawUrl;
-            }
-        }
+        $fotoUsaha = $request->filled('foto_url')
+            ? $this->normalizeImagePath((string) $data['foto_url'])
+            : $umkm->foto_usaha;
 
         $umkm->update([
             'nama_usaha' => $data['nama_usaha'],
@@ -93,6 +84,13 @@ class SellerController extends Controller
             'deskripsi' => $data['deskripsi'] ?? null,
             'foto_usaha' => $fotoUsaha,
         ]);
+
+        if ($request->has('foto_profil_url') && $umkm->pemilik) {
+            $fotoProfil = $request->filled('foto_profil_url')
+                ? $this->normalizeImagePath((string) $data['foto_profil_url'])
+                : null;
+            $umkm->pemilik->update(['foto_profil' => $fotoProfil]);
+        }
 
         return $this->redirectToTab($request, 'profile')->with('success', 'Profil UMKM berhasil diperbarui!');
     }
@@ -271,7 +269,20 @@ class SellerController extends Controller
     private function getSellerUmkm(): ?Umkm
     {
         $userId = session('user.id_user');
-        return $userId ? Umkm::where('id_user', $userId)->first() : null;
+        return $userId ? Umkm::with('pemilik')->where('id_user', $userId)->first() : null;
+    }
+
+    private function normalizeImagePath(string $rawUrl): string
+    {
+        $trimmed = trim($rawUrl);
+        $basePrefix = rtrim(url('/'), '/') . '/';
+
+        if (str_starts_with($trimmed, $basePrefix)) {
+            $relPath = ltrim(substr($trimmed, strlen($basePrefix)), '/');
+            return str_starts_with($relPath, 'storage/') ? substr($relPath, strlen('storage/')) : $relPath;
+        }
+
+        return $trimmed;
     }
 
     private function redirectToTab(Request $request, string $defaultTab = 'overview')
