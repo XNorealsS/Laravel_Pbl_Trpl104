@@ -107,7 +107,15 @@ class SellerController extends Controller
             'id_kategori' => 'required|integer',
             'harga' => 'required|numeric|min:0',
             'deskripsi' => 'nullable|string',
+            'foto_produk' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
         ]);
+
+        $fotoPath = null;
+        if ($request->hasFile('foto_produk')) {
+            $file = $request->file('foto_produk');
+            $filename = 'produk_' . $umkm->id_umkm . '_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $fotoPath = $file->storeAs('produk', $filename, 'public');
+        }
 
         Produk::create([
             'id_umkm' => $umkm->id_umkm,
@@ -115,7 +123,7 @@ class SellerController extends Controller
             'nama_produk' => $data['nama_produk'],
             'harga' => $data['harga'],
             'deskripsi' => $data['deskripsi'] ?? null,
-            'foto_produk' => null,
+            'foto_produk' => $fotoPath,
             'tersedia' => true,
         ]);
 
@@ -132,13 +140,22 @@ class SellerController extends Controller
             'id_kategori' => 'required|integer',
             'harga' => 'required|numeric|min:0',
             'deskripsi' => 'nullable|string',
+            'foto_produk' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
         ]);
+
+        $fotoPath = $produk->foto_produk;
+        if ($request->hasFile('foto_produk')) {
+            $file = $request->file('foto_produk');
+            $filename = 'produk_' . $umkm->id_umkm . '_' . time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $fotoPath = $file->storeAs('produk', $filename, 'public');
+        }
 
         $produk->update([
             'nama_produk' => $data['nama_produk'],
             'id_kategori' => $data['id_kategori'],
             'harga' => $data['harga'],
             'deskripsi' => $data['deskripsi'] ?? null,
+            'foto_produk' => $fotoPath,
             'tersedia' => $request->has('tersedia'),
         ]);
 

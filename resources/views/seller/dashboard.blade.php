@@ -423,7 +423,7 @@
                       </td>
                       <td style="text-align: center;">
                         <div style="display: flex; gap: 6px; justify-content: center;">
-                          <button type="button" class="btn-action-sm btn-action-outline-primary" onclick='openEditProductModal(@json($p))' title="Edit Informasi Menu">
+                          <button type="button" class="btn-action-sm btn-action-outline-primary" onclick='openEditProductModal(@json($p), @json($p->foto_url))' title="Edit Informasi Menu">
                             <i class='bx bx-edit'></i> Edit
                           </button>
                           <form action="{{ route('seller.products.delete', $p->id_produk) }}" method="POST" onsubmit="return confirm('Hapus menu ini dari katalog?')" style="display:inline;">
@@ -741,7 +741,7 @@
         </button>
       </div>
 
-      <form id="productForm" action="{{ route('seller.products.store') }}" method="POST" class="review-modal-body">
+      <form id="productForm" action="{{ route('seller.products.store') }}" method="POST" enctype="multipart/form-data" class="review-modal-body">
         @csrf
         <div>
           <label class="form-label" for="prodNameInput">Nama Menu</label>
@@ -760,6 +760,23 @@
                 <option value="{{ $k->id_kategori }}">{{ $k->nama_kategori }}</option>
               @endforeach
             </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label" for="prodPhotoInput">Foto Menu (Opsional)</label>
+          <div class="prod-upload-row">
+            <div class="prod-thumb-preview" id="prodPhotoPreviewWrap" style="display: none;">
+              <img id="prodPhotoPreview" src="" alt="Preview foto menu">
+            </div>
+            <div class="prod-upload-control">
+              <input type="file" name="foto_produk" id="prodPhotoInput" class="prod-file-input" accept="image/jpeg,image/png,image/jpg,image/webp">
+              <div class="prod-upload-meta">
+                <span>JPG, PNG, WEBP (maks. 3 MB)</span>
+                <button type="button" class="prod-clear-btn" id="btnClearProdPhoto" style="display: none;">Hapus foto</button>
+              </div>
+              <div class="prod-upload-error" id="prodPhotoError" style="display: none;"></div>
+            </div>
           </div>
         </div>
 
@@ -795,7 +812,7 @@
         </button>
       </div>
 
-      <form id="editProductForm" method="POST" class="review-modal-body">
+      <form id="editProductForm" method="POST" enctype="multipart/form-data" class="review-modal-body">
         @csrf
         <div>
           <label class="form-label" for="editProdName">Nama Menu</label>
@@ -814,6 +831,23 @@
                 <option value="{{ $k->id_kategori }}">{{ $k->nama_kategori }}</option>
               @endforeach
             </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="form-label" for="editProdPhotoInput">Ganti Foto Menu (Opsional)</label>
+          <div class="prod-upload-row">
+            <div class="prod-thumb-preview" id="editProdPhotoPreviewWrap" style="display: none;">
+              <img id="editProdPhotoPreview" src="" alt="Preview foto menu">
+            </div>
+            <div class="prod-upload-control">
+              <input type="file" name="foto_produk" id="editProdPhotoInput" class="prod-file-input" accept="image/jpeg,image/png,image/jpg,image/webp">
+              <div class="prod-upload-meta">
+                <span>JPG, PNG, WEBP (maks. 3 MB)</span>
+                <button type="button" class="prod-clear-btn" id="btnClearEditProdPhoto" style="display: none;">Batal ganti</button>
+              </div>
+              <div class="prod-upload-error" id="editProdPhotoError" style="display: none;"></div>
+            </div>
           </div>
         </div>
 

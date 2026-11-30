@@ -1425,15 +1425,14 @@ body.panel-body {
    ========================================================================== */
 .admin-user-layout {
   display: grid;
-  grid-template-columns: 1fr 340px;
+  grid-template-columns: minmax(0, 1fr) 320px;
   gap: 20px;
   align-items: start;
+  width: 100%;
 }
 
-@media (max-width: 1150px) {
-  .admin-user-layout {
-    grid-template-columns: 1fr;
-  }
+.admin-user-layout > * {
+  min-width: 0;
 }
 
 .activity-log-card {
@@ -1443,6 +1442,14 @@ body.panel-body {
   box-shadow: 0 0 1px rgba(0, 0, 0, 0.125), 0 1px 3px rgba(0, 0, 0, 0.08);
   position: sticky;
   top: 80px;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.activity-log-card .panel-card-header {
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .activity-log-timeline {
@@ -1494,6 +1501,7 @@ body.panel-body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
@@ -1508,8 +1516,99 @@ body.panel-body {
 .activity-log-meta {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   font-size: 0.7rem;
   color: #6C757D;
+}
+
+@media (max-width: 1360px) {
+  .admin-user-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .activity-log-card {
+    position: static;
+  }
+
+  .activity-log-timeline {
+    max-height: 460px;
+  }
+}
+
+/* Upload Foto Menu + Preview Kecil (Modal Tambah & Edit Produk Seller) */
+.prod-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.prod-thumb-preview {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--admin-border);
+  background: #F8F9FA;
+  flex-shrink: 0;
+}
+
+.prod-thumb-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.prod-upload-control {
+  flex: 1;
+  min-width: 180px;
+}
+
+.prod-file-input {
+  width: 100%;
+  font-size: 0.82rem;
+  color: #374151;
+  padding: 6px 8px;
+  border: 1px solid #CED4DA;
+  border-radius: 6px;
+  background: #FFFFFF;
+}
+
+.prod-file-input:focus-visible {
+  outline: 2px solid var(--admin-green-dark);
+  outline-offset: 1px;
+}
+
+.prod-upload-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 0.74rem;
+  color: var(--admin-muted);
+}
+
+.prod-clear-btn {
+  background: none;
+  border: none;
+  color: #B91C1C;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.prod-clear-btn:hover {
+  text-decoration: underline;
+}
+
+.prod-upload-error {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: #B91C1C;
+  font-weight: 600;
 }
 

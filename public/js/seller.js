@@ -136,22 +136,112 @@ function initSellerModals() {
   const openAddBtn = document.getElementById('btnOpenAddProductModal');
   const addModal = document.getElementById('productModalBackdrop');
   if (openAddBtn && addModal) {
-    openAddBtn.addEventListener('click', () => addModal.classList.add('open'));
+    openAddBtn.addEventListener('click', () => {
+      resetAddProductPhotoPreview();
+      addModal.classList.add('open');
+    });
   }
 
   bindModalClose('productModalBackdrop', ['btnCloseProductModal', 'btnCancelProductModal']);
   bindModalClose('editProductModalBackdrop', ['btnCloseEditModal', 'btnCancelEditModal']);
   bindModalClose('replyReviewModalBackdrop', ['btnCloseReplyModal', 'btnCancelReplyModal']);
   bindModalClose('sellerRejectPaymentModalBackdrop', ['btnCloseSellerRejectModal', 'btnCancelSellerRejectModal'], true);
+
+  initProductPhotoPreview('prodPhotoInput', 'prodPhotoPreviewWrap', 'prodPhotoPreview', 'btnClearProdPhoto', 'prodPhotoError');
+  initProductPhotoPreview('editProdPhotoInput', 'editProdPhotoPreviewWrap', 'editProdPhotoPreview', 'btnClearEditProdPhoto', 'editProdPhotoError', true);
+}
+
+let currentEditProductFotoUrl = '';
+
+function resetAddProductPhotoPreview() {
+  const input = document.getElementById('prodPhotoInput');
+  const wrap = document.getElementById('prodPhotoPreviewWrap');
+  const img = document.getElementById('prodPhotoPreview');
+  const clearBtn = document.getElementById('btnClearProdPhoto');
+  const errEl = document.getElementById('prodPhotoError');
+  if (input) input.value = '';
+  if (img) img.src = '';
+  if (wrap) wrap.style.display = 'none';
+  if (clearBtn) clearBtn.style.display = 'none';
+  if (errEl) {
+    errEl.textContent = '';
+    errEl.style.display = 'none';
+  }
+}
+
+function initProductPhotoPreview(inputId, wrapId, imgId, clearBtnId, errorId, fallbackToExisting = false) {
+  const input = document.getElementById(inputId);
+  const wrap = document.getElementById(wrapId);
+  const img = document.getElementById(imgId);
+  const clearBtn = document.getElementById(clearBtnId);
+  const errEl = document.getElementById(errorId);
+  if (!input || !wrap || !img) return;
+
+  const setError = (msg) => {
+    if (!errEl) return;
+    errEl.textContent = msg;
+    errEl.style.display = msg ? 'block' : 'none';
+  };
+
+  const restoreFallback = () => {
+    if (fallbackToExisting && currentEditProductFotoUrl) {
+      img.src = currentEditProductFotoUrl;
+      wrap.style.display = 'block';
+    } else {
+      img.src = '';
+      wrap.style.display = 'none';
+    }
+    if (clearBtn) clearBtn.style.display = 'none';
+  };
+
+  input.addEventListener('change', () => {
+    setError('');
+    const file = input.files && input.files[0];
+    if (!file) {
+      restoreFallback();
+      return;
+    }
+
+    if (!file.type || !file.type.startsWith('image/')) {
+      setError('File harus berupa gambar (JPG, PNG, atau WEBP).');
+      input.value = '';
+      restoreFallback();
+      return;
+    }
+
+    if (file.size > 3 * 1024 * 1024) {
+      setError('Ukuran gambar maksimal 3 MB.');
+      input.value = '';
+      restoreFallback();
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      img.src = ev.target.result;
+      wrap.style.display = 'block';
+      if (clearBtn) clearBtn.style.display = 'inline';
+    };
+    reader.readAsDataURL(file);
+  });
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      setError('');
+      input.value = '';
+      restoreFallback();
+    });
+  }
 }
 
 window.openAddProductModalShortcut = function() {
   switchSellerTab('tab-products');
+  resetAddProductPhotoPreview();
   const addModal = document.getElementById('productModalBackdrop');
   if (addModal) addModal.classList.add('open');
 };
 
-window.openEditProductModal = function(produk) {
+window.openEditProductModal = function(produk, fotoUrl = '') {
   const modal = document.getElementById('editProductModalBackdrop');
   const form = document.getElementById('editProductForm');
   if (!modal || !form) return;
@@ -164,6 +254,28 @@ window.openEditProductModal = function(produk) {
 
   const availCheckbox = document.getElementById('editProdAvailable');
   if (availCheckbox) availCheckbox.checked = Boolean(produk.tersedia);
+
+  currentEditProductFotoUrl = fotoUrl || '';
+  const editInput = document.getElementById('editProdPhotoInput');
+  const editWrap = document.getElementById('editProdPhotoPreviewWrap');
+  const editImg = document.getElementById('editProdPhotoPreview');
+  const editClear = document.getElementById('btnClearEditProdPhoto');
+  const editErr = document.getElementById('editProdPhotoError');
+  if (editInput) editInput.value = '';
+  if (editClear) editClear.style.display = 'none';
+  if (editErr) {
+    editErr.textContent = '';
+    editErr.style.display = 'none';
+  }
+  if (editWrap && editImg) {
+    if (currentEditProductFotoUrl) {
+      editImg.src = currentEditProductFotoUrl;
+      editWrap.style.display = 'block';
+    } else {
+      editImg.src = '';
+      editWrap.style.display = 'none';
+    }
+  }
 
   modal.classList.add('open');
 };
