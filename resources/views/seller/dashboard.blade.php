@@ -411,6 +411,13 @@
                         <strong style="color: #2E8B3D; font-size: 0.95rem;">
                           Rp {{ number_format($p->harga, 0, ',', '.') }}
                         </strong>
+                        <div style="font-size: 0.74rem; color: #4B5563; margin-top: 2px;">
+                          @if($p->stok !== null)
+                            Batas: {{ $p->stok }} porsi/pesanan
+                          @else
+                            Batas: Tanpa batas
+                          @endif
+                        </div>
                       </td>
                       <td style="text-align: center;">
                         <form action="{{ route('seller.products.toggle_availability', $p->id_produk) }}" method="POST" style="display:inline;">
@@ -764,6 +771,12 @@
         </div>
 
         <div>
+          <label class="form-label" for="prodStokInput">Batas Stok / Maks. Porsi per Pesanan (Opsional)</label>
+          <input type="number" name="stok" id="prodStokInput" class="panel-input" placeholder="Kosongkan jika tanpa batas (contoh: 10)" min="0" max="999">
+          <small style="display: block; margin-top: 4px; font-size: 0.74rem; color: #6C757D;">Membatasi jumlah porsi yang dapat dipesan pembeli dalam satu transaksi (tidak berkurang otomatis).</small>
+        </div>
+
+        <div>
           <label class="form-label" for="prodPhotoInput">Foto Menu (Opsional)</label>
           <div class="prod-upload-row">
             <div class="prod-thumb-preview" id="prodPhotoPreviewWrap" style="display: none;">
@@ -832,6 +845,12 @@
               @endforeach
             </select>
           </div>
+        </div>
+
+        <div>
+          <label class="form-label" for="editProdStok">Batas Stok / Maks. Porsi per Pesanan (Opsional)</label>
+          <input type="number" name="stok" id="editProdStok" class="panel-input" placeholder="Kosongkan jika tanpa batas" min="0" max="999">
+          <small style="display: block; margin-top: 4px; font-size: 0.74rem; color: #6C757D;">Membatasi jumlah porsi per transaksi. Isi 0 untuk menutup sementara pemesanan menu ini.</small>
         </div>
 
         <div>

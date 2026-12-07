@@ -227,8 +227,15 @@ class ChatController extends Controller
         $totalHarga = 0;
         $itemsDetail = [];
 
+        // Gabungkan qty jika id_produk yang sama dikirim lebih dari sekali dalam satu transaksi
+        $qtyPerProduk = [];
         foreach ($data['items'] as $item) {
-            $produk = Produk::where('id_produk', (int) $item['id_produk'])
+            $pid = (int) $item['id_produk'];
+            $qtyPerProduk[$pid] = ($qtyPerProduk[$pid] ?? 0) + (int) $item['qty'];
+        }
+
+        foreach ($qtyPerProduk as $idProduk => $qty) {
+            $produk = Produk::where('id_produk', $idProduk)
                 ->where('id_umkm', $idUmkm)
                 ->first();
 
@@ -239,15 +246,21 @@ class ChatController extends Controller
                 ], 422);
             }
 
-            if (!$produk->tersedia) {
+            if (!$produk->tersedia || ($produk->stok !== null && $produk->stok <= 0)) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Menu "' . $produk->nama_produk . '" sedang habis / tidak tersedia.',
                 ], 422);
             }
 
+            if ($produk->stok !== null && $qty > $produk->stok) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Jumlah pesanan untuk "' . $produk->nama_produk . '" melebihi batas stok penjual (maksimal ' . $produk->stok . ' porsi per transaksi).',
+                ], 422);
+            }
+
             // Hitung dari harga database agar total tidak bisa diubah dari browser
-            $qty = (int) $item['qty'];
             $harga = (int) round($produk->harga);
             $subtotal = $qty * $harga;
             $totalHarga += $subtotal;

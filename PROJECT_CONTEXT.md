@@ -119,3 +119,6 @@ See `AGENTS.md` for full out-of-scope list.
 - `public/css/variables.css` -- CSS custom properties / design tokens
 - `resources/views/auth/register.blade.php` -- registration page
 - `routes/web.php` -- all routes (no API routes file used)
+
+## Session Notes
+- 2026-12-07 Added `t_produk.stok` (nullable unsigned int): optional per-order max portion limit set by seller, enforced on cart UI and `ChatController::checkoutOrder` without auto-decrementing stock.

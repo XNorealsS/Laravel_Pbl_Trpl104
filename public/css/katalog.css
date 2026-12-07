@@ -1838,9 +1838,23 @@ svg { display: block; flex: none; }
 }
 
 .btn-step-minus:hover,
-.btn-step-plus:hover {
+.btn-step-plus:hover:not(:disabled) {
   background: #2E8B3D;
   color: #ffffff;
+}
+
+.btn-step-plus:disabled {
+  background: #f3f4f6;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.store-item-stock-limit {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #4b5563;
 }
 
 .qty-number {

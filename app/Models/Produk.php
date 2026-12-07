@@ -6,7 +6,7 @@ use App\Models\Concerns\HasFotoUrl;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Tabel t_produk: menu/produk milik lapak (hanya katalog, tanpa stok/kuantitas). */
+/** Tabel t_produk: menu/produk milik lapak dengan opsional batas stok per pesanan. */
 class Produk extends Model
 {
     use HasFotoUrl;
@@ -16,11 +16,12 @@ class Produk extends Model
 
     protected $fillable = [
         'id_umkm', 'id_kategori', 'nama_produk', 'foto_produk',
-        'deskripsi', 'harga', 'tersedia',
+        'deskripsi', 'harga', 'stok', 'tersedia',
     ];
 
     protected $casts = [
         'harga' => 'float',
+        'stok' => 'integer',
         'tersedia' => 'boolean',
     ];
 

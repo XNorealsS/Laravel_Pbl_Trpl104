@@ -155,11 +155,13 @@ let currentEditProductFotoUrl = '';
 
 function resetAddProductPhotoPreview() {
   const input = document.getElementById('prodPhotoInput');
+  const stokInput = document.getElementById('prodStokInput');
   const wrap = document.getElementById('prodPhotoPreviewWrap');
   const img = document.getElementById('prodPhotoPreview');
   const clearBtn = document.getElementById('btnClearProdPhoto');
   const errEl = document.getElementById('prodPhotoError');
   if (input) input.value = '';
+  if (stokInput) stokInput.value = '';
   if (img) img.src = '';
   if (wrap) wrap.style.display = 'none';
   if (clearBtn) clearBtn.style.display = 'none';
@@ -251,6 +253,9 @@ window.openEditProductModal = function(produk, fotoUrl = '') {
   document.getElementById('editProdPrice').value = produk.harga || 0;
   document.getElementById('editProdCategory').value = produk.id_kategori || '';
   document.getElementById('editProdDesc').value = produk.deskripsi || '';
+
+  const stokInput = document.getElementById('editProdStok');
+  if (stokInput) stokInput.value = (produk.stok !== null && produk.stok !== undefined) ? produk.stok : '';
 
   const availCheckbox = document.getElementById('editProdAvailable');
   if (availCheckbox) availCheckbox.checked = Boolean(produk.tersedia);
