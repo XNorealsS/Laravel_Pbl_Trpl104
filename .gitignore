@@ -17,3 +17,19 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+
+# Local assistant/context files
+AGENTS.md
+PROJECT_CONTEXT.md
+CLAUDE.md
+GEMINI.md
+antislop.md
+.claude/
+.gemini/
+.cursor/
+.cursorrules
+.windsurf/
+.windsurfrules
+.agent/
+.agents/
+.github/copilot-instructions.md
