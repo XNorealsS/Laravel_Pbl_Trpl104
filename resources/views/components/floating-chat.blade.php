@@ -161,7 +161,7 @@
     {{-- Formulir Kirim Pesan Support --}}
     <form class="chat-input-bar support-input-bar" id="chatInputForm">
       @csrf
-      <input type="text" id="chatInputText" placeholder="Tulis pertanyaan atau nomor pesanan..." aria-label="Tulis pesan bantuan" required>
+      <input type="text" id="chatInputText" maxlength="1000" placeholder="Tulis pertanyaan atau nomor pesanan..." aria-label="Tulis pesan bantuan" required>
       <button type="submit" class="chat-send-btn support-send-btn" id="btnSendSupport">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="22" y1="2" x2="11" y2="13"></line>
@@ -239,7 +239,7 @@
       </div>
 
       <label for="reviewCommentText" style="display: block; font-size: .82rem; font-weight: 700; margin-bottom: 4px;">Ulasan Anda:</label>
-      <textarea id="reviewCommentText" placeholder="Tuliskan ulasan mengenai rasa makanan, porsi, atau pelayanan..." required></textarea>
+      <textarea id="reviewCommentText" maxlength="500" placeholder="Tuliskan ulasan mengenai rasa makanan, porsi, atau pelayanan... (opsional)"></textarea>
 
       <div style="display: flex; gap: 8px; justify-content: flex-end;">
         <button type="button" class="btn" id="btnCancelReview" style="padding: 8px 16px;">Batal</button>
@@ -261,7 +261,7 @@
 
       <div style="margin-bottom: 12px;">
         <label for="proofFileInput" style="display: block; font-size: .82rem; font-weight: 700; margin-bottom: 6px;">Pilih Foto Struk / Bukti Bayar:</label>
-        <input type="file" id="proofFileInput" accept="image/*" required style="width: 100%; font-size: 0.85rem; border: 1px solid var(--border); padding: 8px; border-radius: 8px;">
+        <input type="file" id="proofFileInput" accept="image/jpeg,image/png,image/jpg" required style="width: 100%; font-size: 0.85rem; border: 1px solid var(--border); padding: 8px; border-radius: 8px;">
         <div id="proofImagePreviewContainer" style="display: none; margin-top: 8px; text-align: center;">
           <img id="proofImagePreview" src="" alt="Preview Bukti" style="max-height: 180px; max-width: 100%; border-radius: 8px; margin: 0 auto; border: 1px solid var(--border);">
         </div>
@@ -269,7 +269,7 @@
 
       <div style="margin-bottom: 14px;">
         <label for="proofNoteText" style="display: block; font-size: .82rem; font-weight: 700; margin-bottom: 4px;">Catatan (Opsional):</label>
-        <input type="text" id="proofNoteText" placeholder="Contoh: Transfer via BCA / Mandiri a.n..." style="width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem;">
+        <input type="text" id="proofNoteText" maxlength="255" placeholder="Contoh: Transfer via BCA / Mandiri a.n..." style="width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem;">
       </div>
 
       <div style="display: flex; gap: 8px; justify-content: flex-end;">
@@ -739,6 +739,12 @@
     proofFileInput.addEventListener('change', function() {
       const file = this.files[0];
       if (file) {
+        if (!['image/jpeg', 'image/png', 'image/jpg'].includes(file.type)) {
+          alert('Format foto bukti transfer harus JPG atau PNG.');
+          this.value = '';
+          if (proofPreviewContainer) proofPreviewContainer.style.display = 'none';
+          return;
+        }
         if (file.size > 3 * 1024 * 1024) {
           alert('Ukuran foto bukti transfer maksimal 3 MB.');
           this.value = '';
@@ -854,10 +860,12 @@
             const card = document.createElement('div');
             card.className = 'history-order-card';
 
-            const storeName = o.umkm ? o.umkm.nama_usaha : 'Lapak UMKM';
-            const storeArea = o.umkm ? o.umkm.area : '';
+            const esc = (str) => String(str ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+            const storeName = o.umkm ? esc(o.umkm.nama_usaha) : 'Lapak UMKM';
+            const storeArea = o.umkm ? esc(o.umkm.area) : '';
             const orderIdStr = '#ORD-' + String(o.id_pesanan).padStart(4, '0');
-            const dateStr = o.created_at || '-';
+            const dateStr = esc(o.created_at || '-');
             const isSelesai = o.status === 'selesai';
 
             const payLabels = {
@@ -867,17 +875,26 @@
               'ditolak': 'Ditolak'
             };
             const payClass = o.status_pembayaran || 'belum_bayar';
-            const payText = payLabels[payClass] || payClass;
+            const payText = payLabels[payClass] || esc(payClass);
 
             let itemsHtml = '';
             if (Array.isArray(o.items_detail) && o.items_detail.length > 0) {
-              const list = o.items_detail.map(i => `• ${i.nama_produk} x ${i.qty}`).join('<br>');
+              const list = o.items_detail.map(i => `• ${esc(i.nama_produk)} x ${Number(i.qty || 1)}`).join('<br>');
               itemsHtml = `<div class="history-items-list">${list}</div>`;
             }
 
+            let buyerNoteHtml = '';
+            if (o.catatan_pembeli) {
+              buyerNoteHtml = `<div style="background:#f1f5f9; border:1px solid #e2e8f0; border-radius:6px; padding:6px 10px; font-size:0.75rem; color:#334155; margin-bottom:8px;"><strong>Catatan Anda:</strong> ${esc(o.catatan_pembeli)}</div>`;
+            }
+
             let rejectionNoteHtml = '';
-            if (o.status_pembayaran === 'ditolak' && o.catatan_admin) {
-              rejectionNoteHtml = `<div style="background:#fef2f2; border:1px solid #fee2e2; border-radius:6px; padding:6px 10px; font-size:0.75rem; color:#b91c1c; margin-bottom:8px;"><strong>Catatan Admin:</strong> ${o.catatan_admin}</div>`;
+            if (o.catatan_admin) {
+              const isRejected = o.status_pembayaran === 'ditolak';
+              const boxStyle = isRejected
+                ? 'background:#fef2f2; border:1px solid #fee2e2; color:#b91c1c;'
+                : 'background:#f0fdf4; border:1px solid #bbf7d0; color:#166534;';
+              rejectionNoteHtml = `<div style="${boxStyle} border-radius:6px; padding:6px 10px; font-size:0.75rem; margin-bottom:8px;"><strong>Catatan Admin:</strong> ${esc(o.catatan_admin)}</div>`;
             }
 
             let proofThumbHtml = '';
@@ -921,6 +938,7 @@
                 <span class="chat-payment-pill ${payClass}">${payText}</span>
               </div>
               ${itemsHtml}
+              ${buyerNoteHtml}
               ${rejectionNoteHtml}
               ${proofThumbHtml}
               <div class="history-total-row">

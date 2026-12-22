@@ -22,9 +22,32 @@
 
       <nav class="hero-actions">
         @if(session('user'))
-          <div class="user-chip">
-            <span class="avatar">{{ strtoupper(substr(session('user.nama'), 0, 1)) }}</span>
-            <span>{{ session('user.nama') }}</span>
+          @php
+            $uid = session('user.id_user');
+            $userHasPwd = session()->has('user.has_password')
+              ? (bool) session('user.has_password')
+              : ($uid ? !empty(\App\Models\Pengguna::where('id_user', $uid)->value('password')) : false);
+          @endphp
+          <div class="user-menu-wrap">
+            <button type="button" class="user-chip user-chip-btn" onclick="window.toggleUserDropdown(this, event)" aria-expanded="false" aria-haspopup="true" title="Menu Akun">
+              <span class="avatar">{{ strtoupper(substr(session('user.nama'), 0, 1)) }}</span>
+              <span>{{ session('user.nama') }}</span>
+              <svg class="user-chip-caret" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="user-dropdown" role="menu">
+              <div class="user-dropdown-head">
+                <strong>{{ session('user.nama') }}</strong>
+                <span>{{ session('user.email') }}</span>
+              </div>
+              <button type="button" class="user-dropdown-item" role="menuitem" onclick="window.bukaModalPasswordUser()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>{{ $userHasPwd ? 'Ubah Kata Sandi' : 'Buat Kata Sandi' }}</span>
+              </button>
+              <a href="{{ route('logout') }}" class="user-dropdown-item is-danger" role="menuitem">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span>Keluar</span>
+              </a>
+            </div>
           </div>
           @if(session('user.role') === 'pengunjung')
             <button type="button" class="btn hero-btn-outline" onclick="document.getElementById('btnToggleChat')?.click()" title="Buka Percakapan & Pesanan Saya" style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
@@ -186,8 +209,8 @@
           @php
             $firstProduct = $u->produk->first();
             $secondProduct = $u->produk->skip(1)->first();
-            $cardRating = $u->rata_rating ? number_format($u->rata_rating, 1) : '4.8';
-            $reviewCount = $u->jumlah_ulasan ? $u->jumlah_ulasan : ($loop->index * 7 + 12);
+            $cardRating = $u->rata_rating ? number_format($u->rata_rating, 1) : '-';
+            $reviewCount = (int) ($u->jumlah_ulasan ?? 0);
             $minPrice = $u->produk->min('harga');
             $bannerImg = $u->foto_url ?? ($firstProduct?->foto_url ?? 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500&auto=format&fit=crop&q=80');
           @endphp
@@ -412,6 +435,11 @@ function onClearSearch() {
 
   executeFilter();
 }
+
+document.getElementById('searchFilterInput')?.addEventListener('input', function() {
+  const clearBtn = document.getElementById('searchClearBtn');
+  if (clearBtn) clearBtn.style.display = this.value.trim() ? 'inline-flex' : 'none';
+});
 
 function resetAllFilters(event) {
   if (event) event.preventDefault();

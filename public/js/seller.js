@@ -146,6 +146,7 @@ function initSellerModals() {
   bindModalClose('editProductModalBackdrop', ['btnCloseEditModal', 'btnCancelEditModal']);
   bindModalClose('replyReviewModalBackdrop', ['btnCloseReplyModal', 'btnCancelReplyModal']);
   bindModalClose('sellerRejectPaymentModalBackdrop', ['btnCloseSellerRejectModal', 'btnCancelSellerRejectModal'], true);
+  bindModalClose('sellerReplyMessageModalBackdrop', ['btnCloseSellerReplyMsgModal', 'btnCancelSellerReplyMsgModal'], true);
 
   initProductPhotoPreview('prodPhotoInput', 'prodPhotoPreviewWrap', 'prodPhotoPreview', 'btnClearProdPhoto', 'prodPhotoError');
   initProductPhotoPreview('editProdPhotoInput', 'editProdPhotoPreviewWrap', 'editProdPhotoPreview', 'btnClearEditProdPhoto', 'editProdPhotoError', true);
@@ -305,6 +306,29 @@ window.openSellerRejectPaymentModal = function(idPesanan) {
 
   form.action = `/seller/orders/${idPesanan}/verify-payment`;
   if (noteInput) noteInput.value = '';
+  modal.classList.add('open');
+};
+
+window.openSellerReplyMessageModal = function(idPengunjung, namaPengunjung, lastMessage = '') {
+  const modal = document.getElementById('sellerReplyMessageModalBackdrop');
+  const userIdInput = document.getElementById('sellerReplyMsgUserId');
+  const userLabel = document.getElementById('sellerReplyMsgUser');
+  const quoteWrap = document.getElementById('sellerReplyMsgQuoteWrap');
+  const quoteText = document.getElementById('sellerReplyMsgQuote');
+  const msgInput = document.getElementById('sellerReplyMsgInput');
+  if (!modal || !userIdInput) return;
+
+  userIdInput.value = idPengunjung;
+  if (userLabel) userLabel.textContent = `Mengirim pesan ke: ${namaPengunjung}`;
+  if (msgInput) msgInput.value = '';
+  if (quoteWrap && quoteText) {
+    if (lastMessage) {
+      quoteText.textContent = `"${lastMessage}"`;
+      quoteWrap.style.display = 'block';
+    } else {
+      quoteWrap.style.display = 'none';
+    }
+  }
   modal.classList.add('open');
 };
 

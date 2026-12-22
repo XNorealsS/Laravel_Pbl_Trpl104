@@ -23,7 +23,7 @@ class AuthController extends Controller
         $provider = $request->input('provider');
         $quickRole = $request->input('quick_role');
 
-        // Akses cepat untuk demo dan pengujian per peran
+        // Akses cepat demo dan pengujian per peran
         if ($provider === 'google' || $quickRole === 'pengunjung') {
             $user = Pengguna::where('role', 'pengunjung')->where('is_active', true)->first();
 
@@ -50,7 +50,7 @@ class AuthController extends Controller
                 ->first();
 
             if (!$user) {
-                return back()->with('error', 'Belum ada akun Seller aktif dan terverifikasi untuk akses cepat.');
+                return back()->with('error', 'Belum ada akun Seller aktif dan terverifikasi untuk akses cepat.');   
             }
 
             $this->setUserSession($user);
@@ -227,6 +227,48 @@ class AuthController extends Controller
         return redirect()->route('landing')->with('info', 'Anda telah keluar dari akun.');
     }
 
+    public function updatePassword(Request $request)
+    {
+        $userId = session('user.id_user');
+        if (!$userId) {
+            return redirect()->route('login')->with('error', 'Silakan masuk terlebih dahulu.');
+        }
+
+        $user = Pengguna::find((int) $userId);
+        if (!$user || !$user->is_active) {
+            session()->forget('user');
+            return redirect()->route('login')->with('error', 'Akun Anda tidak aktif atau tidak ditemukan.');
+        }
+
+        $hasPassword = !empty($user->password);
+        $rules = [
+            'password' => 'required|string|min:4|confirmed',
+        ];
+        if ($hasPassword) {
+            $rules['current_password'] = 'required|string';
+        }
+
+        $data = $request->validate($rules, [
+            'current_password.required' => 'Kata sandi saat ini wajib diisi.',
+            'password.required' => 'Kata sandi baru wajib diisi.',
+            'password.min' => 'Kata sandi baru minimal 4 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
+        ]);
+
+        if ($hasPassword && !Hash::check($data['current_password'], $user->password)) {
+            return back()->with('error', 'Kata sandi saat ini tidak sesuai.');
+        }
+
+        $user->update(['password' => $data['password']]);
+        session(['user.has_password' => true]);
+
+        $msg = $hasPassword
+            ? 'Kata sandi berhasil diperbarui!'
+            : 'Kata sandi berhasil dibuat! Sekarang Anda juga dapat masuk dengan email dan kata sandi.';
+
+        return back()->with('success', $msg);
+    }
+
     private function setUserSession(Pengguna $user, bool $includePhoto = false): void
     {
         $payload = [
@@ -234,6 +276,7 @@ class AuthController extends Controller
             'nama' => $user->nama,
             'email' => $user->email,
             'role' => $user->role,
+            'has_password' => !empty($user->password),
         ];
 
         if ($includePhoto) {

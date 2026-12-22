@@ -1408,6 +1408,93 @@ svg { display: block; flex: none; }
 .topbar .user-chip .avatar {
   background: var(--green); color: #fff;
 }
+.user-menu-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.user-chip-btn {
+  cursor: pointer;
+  font-family: inherit;
+  transition: background .15s ease, border-color .15s ease;
+}
+.user-chip-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+.topbar .user-chip-btn:hover {
+  background: #dcfce7;
+}
+.user-chip-caret {
+  flex-shrink: 0;
+  transition: transform .15s ease;
+}
+.user-menu-wrap.open .user-chip-caret {
+  transform: rotate(180deg);
+}
+.user-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 215px;
+  background: #fff;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+  padding: 6px;
+  display: none;
+  z-index: 1200;
+  text-align: left;
+}
+.user-menu-wrap.open .user-dropdown {
+  display: block;
+}
+.user-dropdown-head {
+  padding: 8px 10px;
+  border-bottom: 1px solid #f1f5f9;
+  margin-bottom: 4px;
+}
+.user-dropdown-head strong {
+  display: block;
+  font-size: .84rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+.user-dropdown-head span {
+  display: block;
+  font-size: .74rem;
+  color: #64748b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.user-dropdown-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: #1e293b;
+  font-family: inherit;
+  font-size: .82rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.user-dropdown-item:hover {
+  background: #f1f5f9;
+  color: #2E8B3D;
+}
+.user-dropdown-item.is-danger {
+  color: #b91c1c;
+}
+.user-dropdown-item.is-danger:hover {
+  background: #fef2f2;
+  color: #991b1b;
+}
 .btn-logout {
   padding: 7px 14px; border-radius: 999px; font-size: .82rem; font-weight: 700;
   border: 1px solid rgba(255,255,255,0.6); background: transparent; color: #fff; cursor: pointer;

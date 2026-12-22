@@ -95,6 +95,14 @@ class SellerController extends Controller
         return $this->redirectToTab($request, 'profile')->with('success', 'Profil UMKM berhasil diperbarui!');
     }
 
+    public function updatePassword(Request $request)
+    {
+        $result = $this->processPasswordUpdate($request);
+
+        return $this->redirectToTab($request, 'profile')
+            ->with($result['ok'] ? 'success' : 'error', $result['message']);
+    }
+
     public function storeProduct(Request $request)
     {
         $umkm = $this->getSellerUmkm();
@@ -169,7 +177,7 @@ class SellerController extends Controller
     public function deleteProduct(Request $request, int $id)
     {
         $umkm = $this->getSellerUmkm();
-        Produk::where('id_produk', $id)->where('id_umkm', $umkm->id_umkm)->delete();
+        Produk::where('id_produk', $id)->where('id_umkm', $umkm->id_umkm)->firstOrFail()->delete();
 
         return $this->redirectToTab($request, 'products')->with('success', 'Produk berhasil dihapus!');
     }
@@ -211,8 +219,11 @@ class SellerController extends Controller
             'waktu_selesai' => $status === 'selesai' ? now() : null,
         ]);
 
-        return $this->redirectToTab($request, 'orders')
-            ->with('success', 'Status pesanan berhasil diubah menjadi: ' . strtoupper($status) . '! Tombol ulasan kini aktif untuk pembeli.');
+        $message = $status === 'selesai'
+            ? 'Status pesanan berhasil diubah menjadi: SELESAI! Tombol ulasan kini aktif untuk pembeli.'
+            : 'Status pesanan berhasil diubah menjadi: DIPROSES.';
+
+        return $this->redirectToTab($request, 'orders')->with('success', $message);
     }
 
     public function verifyPayment(Request $request, int $id)
@@ -244,8 +255,8 @@ class SellerController extends Controller
     {
         $umkm = $this->getSellerUmkm();
         $data = $request->validate([
-            'id_pengunjung' => 'required|integer',
-            'isi_pesan' => 'required|string',
+            'id_pengunjung' => 'required|integer|exists:t_user,id_user',
+            'isi_pesan' => 'required|string|max:1000',
         ]);
 
         Pesan::create([
@@ -281,6 +292,21 @@ class SellerController extends Controller
 
         return $this->redirectToTab($request, 'reviews')->with('success', 'Tanggapan ulasan berhasil disimpan!');
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
 
     private function resolveTab(?string $tab, string $default = 'overview'): string
     {

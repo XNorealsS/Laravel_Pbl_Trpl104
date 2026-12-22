@@ -150,9 +150,6 @@
               @endif
               <div class="store-item-bottom">
                 <div class="store-item-price">Rp {{ number_format($p->harga, 0, ',', '.') }}</div>
-                @if($bisaDipesan && $p->stok !== null)
-                  <span class="store-item-stock-limit">Maks. {{ $p->stok }} porsi/pesanan</span>
-                @endif
               </div>
             </div>
 
@@ -332,7 +329,7 @@
           <label for="checkoutCatatan" class="checkout-notes-label">
             Catatan Pesanan (opsional):
           </label>
-          <textarea id="checkoutCatatan" class="checkout-notes-input" rows="2" placeholder="Contoh: pedas sedang, kuah dipisah, no meja 4..."></textarea>
+          <textarea id="checkoutCatatan" class="checkout-notes-input" rows="2" maxlength="500" placeholder="Contoh: pedas sedang, kuah dipisah, no meja 4..."></textarea>
         </div>
       </div>
 
@@ -437,7 +434,7 @@
           if (btnPlus) {
             const atLimit = maxStok !== null && activeItem.qty >= maxStok;
             btnPlus.disabled = atLimit;
-            btnPlus.title = atLimit ? ('Batas maksimal ' + maxStok + ' porsi per pesanan') : 'Tambah porsi';
+            btnPlus.title = atLimit ? ('Maksimal ' + maxStok + ' porsi per pesanan') : 'Tambah porsi';
           }
         } else {
           if (btnAdd) btnAdd.style.display = 'inline-flex';
@@ -485,7 +482,7 @@
         cart.items[id] = { id_produk: id, nama_produk: nama, harga: harga, qty: 1 };
       } else {
         if (maxStok !== null && cart.items[id].qty >= maxStok) {
-          alert('Maksimal pemesanan untuk "' + nama + '" adalah ' + maxStok + ' porsi per transaksi.');
+          alert('Maksimal pemesanan untuk "' + nama + '" adalah ' + maxStok + ' porsi per pesanan.');
           return;
         }
         cart.items[id].qty += 1;
@@ -502,7 +499,7 @@
       const maxStok = getMaxStok(id);
       const nextQty = cart.items[id].qty + delta;
       if (delta > 0 && maxStok !== null && nextQty > maxStok) {
-        alert('Maksimal pemesanan untuk "' + cart.items[id].nama_produk + '" adalah ' + maxStok + ' porsi per transaksi.');
+        alert('Maksimal pemesanan untuk "' + cart.items[id].nama_produk + '" adalah ' + maxStok + ' porsi per pesanan.');
         return;
       }
 
@@ -588,6 +585,12 @@
     window.previewBuktiCheckout = function(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+
+      if (!['image/jpeg', 'image/png', 'image/jpg'].includes(file.type)) {
+        alert('Format file bukti transfer harus JPG atau PNG.');
+        e.target.value = '';
+        return;
+      }
 
       if (file.size > 3 * 1024 * 1024) {
         alert('Ukuran foto bukti transfer maksimal 3 MB.');

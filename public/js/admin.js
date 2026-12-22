@@ -113,6 +113,11 @@ function switchAdminTab(tabId) {
       title: 'Manajemen User & Activity Log (UC-09, UC-11)',
       subtitle: 'Kelola seluruh akun pengguna serta pantau ringkasan log aktivitas sistem.',
       breadcrumb: 'Manajemen User'
+    },
+    'tab-profile': {
+      title: 'Profil & Keamanan Akun Admin',
+      subtitle: 'Lihat informasi akun administrator dan perbarui kata sandi masuk.',
+      breadcrumb: 'Profil & Keamanan'
     }
   };
 

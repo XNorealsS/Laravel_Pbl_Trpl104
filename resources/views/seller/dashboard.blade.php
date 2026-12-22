@@ -218,7 +218,7 @@
             <!-- Box 3: Yellow (Rata-Rata Rating) -->
             <div class="small-box bg-warning">
               <div class="inner">
-                <h3>{{ $rataRating ? number_format($rataRating, 1) : '5.0' }}</h3>
+                <h3>{{ $rataRating ? number_format($rataRating, 1) : '-' }}</h3>
                 <p>Rata-Rata Rating</p>
                 <span class="subtext">Dari total {{ $ulasanList->count() }} ulasan mahasiswa</span>
               </div>
@@ -413,9 +413,9 @@
                         </strong>
                         <div style="font-size: 0.74rem; color: #4B5563; margin-top: 2px;">
                           @if($p->stok !== null)
-                            Batas: {{ $p->stok }} porsi/pesanan
+                            Batas pesan: {{ $p->stok }} porsi/pesanan
                           @else
-                            Batas: Tanpa batas
+                            Batas pesan: Tanpa batas
                           @endif
                         </div>
                       </td>
@@ -497,6 +497,11 @@
                       <td>
                         <strong>#ORD-{{ str_pad($order->id_pesanan, 4, '0', STR_PAD_LEFT) }}</strong>
                         <div style="font-size: 0.74rem; color: #6C757D;">{{ $order->pengunjung ? $order->pengunjung->nama : 'Pengunjung' }}</div>
+                        @if($lastMsg)
+                          <div style="font-size: 0.72rem; color: #4B5563; margin-top: 4px; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ $lastMsg->isi_pesan }}">
+                            <i class='bx bx-message-dots'></i> {{ Str::limit($lastMsg->isi_pesan, 36) }}
+                          </div>
+                        @endif
                       </td>
                       <td>
                         @if(!empty($order->items_detail) && is_array($order->items_detail))
@@ -575,6 +580,13 @@
                           <span style="color: #28A745; font-weight: 700; font-size: 0.82rem;">
                             <i class='bx bx-check-circle'></i> Penilaian Aktif
                           </span>
+                        @endif
+                        @if($order->id_pengunjung)
+                          <div style="margin-top: 6px;">
+                            <button type="button" class="btn-action-sm btn-action-outline-primary" onclick='openSellerReplyMessageModal({{ $order->id_pengunjung }}, @json($order->pengunjung ? $order->pengunjung->nama : "Pembeli"), @json($lastMsg?->isi_pesan ?? ""))' title="Kirim pesan ke pembeli">
+                              <i class='bx bx-message-rounded-dots'></i> Balas Pesan
+                            </button>
+                          </div>
                         @endif
                       </td>
                     </tr>
@@ -658,6 +670,43 @@
               </form>
             </div>
           </div>
+
+          <div class="panel-card" style="margin-top: 20px;">
+            <div class="panel-card-header">
+              <h3 class="panel-card-title">
+                <i class='bx bx-lock-alt'></i>
+                <span>Ubah Kata Sandi Akun Seller</span>
+              </h3>
+              <span style="font-size: 0.8rem; color: #6C757D;">Gunakan minimal 4 karakter untuk keamanan akses Dashboard Seller</span>
+            </div>
+
+            <div style="padding: 18px;">
+              <form action="{{ route('seller.profile.password') }}" method="POST" class="panel-form-grid">
+                @csrf
+                <div class="panel-form-full">
+                  <label class="form-label" for="sellerCurrentPassword">Kata Sandi Saat Ini</label>
+                  <input type="password" name="current_password" id="sellerCurrentPassword" class="panel-input" placeholder="Masukkan kata sandi saat ini" required>
+                </div>
+
+                <div>
+                  <label class="form-label" for="sellerNewPassword">Kata Sandi Baru</label>
+                  <input type="password" name="password" id="sellerNewPassword" class="panel-input" minlength="4" placeholder="Minimal 4 karakter" required>
+                </div>
+
+                <div>
+                  <label class="form-label" for="sellerConfirmPassword">Konfirmasi Kata Sandi Baru</label>
+                  <input type="password" name="password_confirmation" id="sellerConfirmPassword" class="panel-input" minlength="4" placeholder="Ulangi kata sandi baru" required>
+                </div>
+
+                <div class="panel-form-full" style="margin-top: 10px;">
+                  <button type="submit" class="btn-adminlte-green" style="padding: 9px 24px;">
+                    <i class='bx bx-key'></i>
+                    <span>Simpan Kata Sandi Baru</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
         </section>
 
         <!-- Tab: Rating & Ulasan -->
@@ -710,9 +759,13 @@
                         @endif
                       </td>
                       <td style="text-align: center;">
-                        <button type="button" class="btn-action-sm btn-action-outline-primary" onclick='openReplyModal({{ $u->id_ulasan }}, @json($u->pengunjung ? $u->pengunjung->nama : "Mahasiswa"), @json($u->komentar))'>
-                          <i class='bx bx-reply'></i> {{ $u->balasan_seller ? 'Edit Balasan' : 'Tanggapi' }}
-                        </button>
+                        @if($u->disembunyikan)
+                          <span class="badge-adminlte badge-warning" title="Ulasan disembunyikan oleh Admin dan tidak dapat ditanggapi">Disembunyikan Admin</span>
+                        @else
+                          <button type="button" class="btn-action-sm btn-action-outline-primary" onclick='openReplyModal({{ $u->id_ulasan }}, @json($u->pengunjung ? $u->pengunjung->nama : "Mahasiswa"), @json($u->komentar))'>
+                            <i class='bx bx-reply'></i> {{ $u->balasan_seller ? 'Edit Balasan' : 'Tanggapi' }}
+                          </button>
+                        @endif
                       </td>
                     </tr>
                   @empty
@@ -771,9 +824,9 @@
         </div>
 
         <div>
-          <label class="form-label" for="prodStokInput">Batas Stok / Maks. Porsi per Pesanan (Opsional)</label>
+          <label class="form-label" for="prodStokInput">Batas Maks. Porsi per Pesanan (Opsional)</label>
           <input type="number" name="stok" id="prodStokInput" class="panel-input" placeholder="Kosongkan jika tanpa batas (contoh: 10)" min="0" max="999">
-          <small style="display: block; margin-top: 4px; font-size: 0.74rem; color: #6C757D;">Membatasi jumlah porsi yang dapat dipesan pembeli dalam satu transaksi (tidak berkurang otomatis).</small>
+          <small style="display: block; margin-top: 4px; font-size: 0.74rem; color: #6C757D;">Opsional &amp; hanya diatur oleh penjual (tidak ditampilkan di etalase pembeli). Membatasi jumlah maksimal porsi per pesanan dan tidak berkurang otomatis.</small>
         </div>
 
         <div>
@@ -848,9 +901,9 @@
         </div>
 
         <div>
-          <label class="form-label" for="editProdStok">Batas Stok / Maks. Porsi per Pesanan (Opsional)</label>
+          <label class="form-label" for="editProdStok">Batas Maks. Porsi per Pesanan (Opsional)</label>
           <input type="number" name="stok" id="editProdStok" class="panel-input" placeholder="Kosongkan jika tanpa batas" min="0" max="999">
-          <small style="display: block; margin-top: 4px; font-size: 0.74rem; color: #6C757D;">Membatasi jumlah porsi per transaksi. Isi 0 untuk menutup sementara pemesanan menu ini.</small>
+          <small style="display: block; margin-top: 4px; font-size: 0.74rem; color: #6C757D;">Opsional &amp; hanya untuk pengaturan penjual (tidak tampil di pembeli). Membatasi maksimal porsi per pesanan; kosongkan bila tanpa batas.</small>
         </div>
 
         <div>
@@ -916,7 +969,7 @@
 
         <div>
           <label class="form-label" for="replyReviewText">Tanggapan Anda Sebagai Penjual:</label>
-          <textarea name="balasan_seller" id="replyReviewText" class="panel-input" rows="3" placeholder="Terima kasih banyak atas kunjungannya, kami nantikan pesanan berikutnya..." required></textarea>
+          <textarea name="balasan_seller" id="replyReviewText" class="panel-input" rows="3" maxlength="500" placeholder="Terima kasih banyak atas kunjungannya, kami nantikan pesanan berikutnya..." required></textarea>
         </div>
 
         <div class="review-modal-actions">
@@ -950,14 +1003,52 @@
         @csrf
         <input type="hidden" name="status" value="ditolak">
         <div>
-          <label class="form-label" for="sellerRejectNote">Alasan Penolakan:</label>
-          <textarea name="catatan" id="sellerRejectNote" class="panel-input" rows="3" placeholder="Contoh: Foto struk buram / nominal transfer tidak sesuai." required></textarea>
+          <label class="form-label" for="sellerRejectNote">Alasan Penolakan (Opsional):</label>
+          <textarea name="catatan" id="sellerRejectNote" class="panel-input" rows="3" maxlength="255" placeholder="Contoh: Foto struk buram / nominal transfer tidak sesuai."></textarea>
         </div>
         <div class="review-modal-actions">
           <button type="button" class="btn-review-skip" id="btnCancelSellerRejectModal">Batal</button>
           <button type="submit" class="btn-adminlte-green" style="background:#dc2626;">
             <i class='bx bx-x-circle'></i>
             <span>Tolak Pembayaran</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BALAS PESAN PEMBELI -->
+  <div class="review-modal-backdrop" id="sellerReplyMessageModalBackdrop">
+    <div class="review-modal-dialog">
+      <div class="review-modal-header">
+        <div class="review-header-title-box">
+          <i class='bx bx-message-rounded-dots' style="font-size: 1.4rem; color: #2E8B3D;"></i>
+          <div>
+            <h3 class="review-modal-title">Balas Pesan Pembeli</h3>
+            <p class="review-modal-sub" id="sellerReplyMsgUser">Kirim pesan langsung ke pembeli</p>
+          </div>
+        </div>
+        <button type="button" class="btn-review-close" id="btnCloseSellerReplyMsgModal">
+          <i class='bx bx-x'></i>
+        </button>
+      </div>
+
+      <form action="{{ route('seller.messages.reply') }}" method="POST" class="review-modal-body">
+        @csrf
+        <input type="hidden" name="id_pengunjung" id="sellerReplyMsgUserId" value="">
+        <div id="sellerReplyMsgQuoteWrap" style="display:none;">
+          <label class="form-label">Pesan Terakhir:</label>
+          <p id="sellerReplyMsgQuote" style="font-size: 0.84rem; font-style: italic; color: #4B5563; background: #F8F9FA; padding: 8px 12px; border-radius: 4px; border-left: 3px solid #2E8B3D; margin: 0;"></p>
+        </div>
+        <div>
+          <label class="form-label" for="sellerReplyMsgInput">Isi Pesan:</label>
+          <textarea name="isi_pesan" id="sellerReplyMsgInput" class="panel-input" rows="3" maxlength="1000" placeholder="Contoh: Pesanan sedang disiapkan, siap diambil sekitar 10 menit lagi." required></textarea>
+        </div>
+        <div class="review-modal-actions">
+          <button type="button" class="btn-review-skip" id="btnCancelSellerReplyMsgModal">Batal</button>
+          <button type="submit" class="btn-adminlte-green">
+            <i class='bx bx-send'></i>
+            <span>Kirim Pesan</span>
           </button>
         </div>
       </form>

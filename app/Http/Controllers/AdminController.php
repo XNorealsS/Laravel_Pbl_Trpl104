@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 
 class AdminController extends Controller
 {
-    private const TABS = ['monitoring', 'verification', 'payments', 'umkm', 'categories', 'moderation', 'support', 'users'];
+    private const TABS = ['monitoring', 'verification', 'payments', 'umkm', 'categories', 'moderation', 'support', 'users', 'profile'];
 
     public function index(Request $request)
     {
@@ -159,6 +159,8 @@ class AdminController extends Controller
 
     public function replySupportMessage(Request $request, int $idUser)
     {
+        Pengguna::findOrFail($idUser);
+
         $data = $request->validate([
             'isi_pesan' => 'required|string|max:1000',
         ]);
@@ -174,6 +176,14 @@ class AdminController extends Controller
 
         return $this->redirectToTab($request, 'support')
             ->with('success', 'Balasan Customer Support berhasil dikirim ke pelanggan.');
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $result = $this->processPasswordUpdate($request);
+
+        return $this->redirectToTab($request, 'profile')
+            ->with($result['ok'] ? 'success' : 'error', $result['message']);
     }
 
     private function buildActivityLogs()

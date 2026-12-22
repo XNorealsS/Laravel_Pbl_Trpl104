@@ -32,6 +32,7 @@ Route::post('/auth/firebase-google', [AuthController::class, 'firebaseGoogleLogi
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register']);
 Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
+Route::post('/profile/password', [AuthController::class, 'updatePassword'])->name('user.profile.password');
 
 // API pesanan, bukti pembayaran, dukungan pelanggan, dan ulasan
 Route::prefix('api')->group(function () {
@@ -57,6 +58,7 @@ Route::prefix('seller')->middleware('role:seller')->group(function () {
     Route::get('/dashboard', fn () => redirect()->route('seller'));
 
     Route::post('/profile', [SellerController::class, 'updateProfile'])->name('seller.profile.update');
+    Route::post('/profile/password', [SellerController::class, 'updatePassword'])->name('seller.profile.password');
     Route::post('/products', [SellerController::class, 'storeProduct'])->name('seller.products.store');
     Route::post('/products/{id}/update', [SellerController::class, 'updateProduct'])->name('seller.products.update');
     Route::post('/products/{id}/delete', [SellerController::class, 'deleteProduct'])->name('seller.products.delete');
@@ -82,4 +84,5 @@ Route::prefix('admin')->middleware('role:admin')->group(function () {
     Route::post('/reviews/{id}/toggle-hide', [AdminController::class, 'toggleHideReview'])->name('admin.reviews.toggle_hide');
     Route::post('/payments/{id}/verify', [AdminController::class, 'verifyPayment'])->name('admin.payments.verify');
     Route::post('/support/{id}/reply', [AdminController::class, 'replySupportMessage'])->name('admin.support.reply');
+    Route::post('/profile/password', [AdminController::class, 'updatePassword'])->name('admin.profile.password');
 });

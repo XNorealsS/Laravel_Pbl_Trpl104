@@ -89,6 +89,10 @@
             <span>Manajemen User</span>
             <span class="panel-nav-badge badge-primary">{{ $allUsers->count() }}</span>
           </button>
+          <button type="button" class="panel-nav-btn {{ $activeTab === 'profile' ? 'active' : '' }}" data-tab="tab-profile">
+            <i class='bx bx-lock-alt'></i>
+            <span>Profil & Keamanan</span>
+          </button>
         </nav>
       </div>
     </aside>
@@ -112,13 +116,13 @@
             <i class='bx bx-check-circle'></i> Sistem Operasional Normal
           </span>
 
-          <div class="navbar-user-chip">
+          <div class="navbar-user-chip" onclick="switchAdminTab('tab-profile')" style="cursor: pointer;" title="Buka Profil & Ubah Kata Sandi">
             <div class="navbar-user-avatar">
               {{ strtoupper(substr(session('user.nama', 'Admin'), 0, 1)) }}
             </div>
             <div class="navbar-user-meta">
               <span class="navbar-user-name">{{ session('user.nama', 'Administrator') }}</span>
-              <span class="navbar-user-role">Administrator PMB</span>
+              <span class="navbar-user-role">Administrator JajanRia</span>
             </div>
           </div>
 
@@ -177,8 +181,8 @@
 
         <!-- Tab: Monitoring & Statistik -->
         <section class="tab-view {{ $activeTab === 'monitoring' ? 'active' : '' }}" id="tab-monitoring">
-          <!-- AdminLTE Iconic Small-Boxes Grid (Persis Seperti Contoh STIKesMu) -->
-          <div class="stats-cards-grid grid-5">
+          <!-- AdminLTE Iconic Small-Boxes Grid (2 Baris x 4 Kolom = Seluruh Metrik Platform) -->
+          <div class="stats-cards-grid">
             <!-- Card 1: Blue (Total Mitra UMKM Aktif) -->
             <div class="small-box bg-info">
               <div class="inner">
@@ -198,7 +202,7 @@
             <div class="small-box bg-danger">
               <div class="inner">
                 <h3>{{ $stats['pending_verifikasi'] }}</h3>
-                <p>Menunggu Verif</p>
+                <p>Menunggu Verif Seller</p>
                 <span class="subtext">Pengajuan pedagang baru</span>
               </div>
               <div class="icon">
@@ -209,8 +213,23 @@
               </button>
             </div>
 
-            <!-- Card 3: Yellow (Total Menu Street Food) -->
+            <!-- Card 3: Yellow (Pending Verifikasi Pembayaran) -->
             <div class="small-box bg-warning">
+              <div class="inner">
+                <h3>{{ $stats['pending_pembayaran'] }}</h3>
+                <p>Pending Pembayaran</p>
+                <span class="subtext">Bukti transfer perlu audit</span>
+              </div>
+              <div class="icon">
+                <i class='bx bx-receipt'></i>
+              </div>
+              <button type="button" class="small-box-footer" onclick="switchAdminTab('tab-payments')">
+                Lihat daftar <i class='bx bx-right-arrow-circle'></i>
+              </button>
+            </div>
+
+            <!-- Card 4: Green (Total Menu Street Food) -->
+            <div class="small-box bg-success">
               <div class="inner">
                 <h3>{{ $stats['total_produk'] }}</h3>
                 <p>Menu Street Food</p>
@@ -224,12 +243,12 @@
               </button>
             </div>
 
-            <!-- Card 4: Cyan/Primary (Pengguna Terdaftar) -->
+            <!-- Card 5: Primary (Pengguna Terdaftar) -->
             <div class="small-box bg-primary">
               <div class="inner">
                 <h3>{{ $stats['total_pengguna'] }}</h3>
-                <p>Pengguna Akun</p>
-                <span class="subtext">Customer & mitra aktif</span>
+                <p>Total Pengguna</p>
+                <span class="subtext">Customer, seller & admin</span>
               </div>
               <div class="icon">
                 <i class='bx bx-user'></i>
@@ -239,17 +258,47 @@
               </button>
             </div>
 
-            <!-- Card 5: Green (Total Ulasan Masuk) -->
+            <!-- Card 6: Info (Total Pesanan) -->
+            <div class="small-box bg-info">
+              <div class="inner">
+                <h3>{{ $stats['total_pesanan'] }}</h3>
+                <p>Total Pesanan</p>
+                <span class="subtext">Transaksi tercatat di sistem</span>
+              </div>
+              <div class="icon">
+                <i class='bx bx-shopping-bag'></i>
+              </div>
+              <button type="button" class="small-box-footer" onclick="switchAdminTab('tab-payments')">
+                Lihat daftar <i class='bx bx-right-arrow-circle'></i>
+              </button>
+            </div>
+
+            <!-- Card 7: Success (Total Ulasan Masuk) -->
             <div class="small-box bg-success">
               <div class="inner">
                 <h3>{{ $stats['total_ulasan'] }}</h3>
-                <p>Ulasan Masuk</p>
+                <p>Total Ulasan</p>
                 <span class="subtext">Feedback ulasan pembeli</span>
               </div>
               <div class="icon">
-                <i class='bx bx-chat'></i>
+                <i class='bx bx-star'></i>
               </div>
               <button type="button" class="small-box-footer" onclick="switchAdminTab('tab-moderation')">
+                Lihat daftar <i class='bx bx-right-arrow-circle'></i>
+              </button>
+            </div>
+
+            <!-- Card 8: Primary (Total Pesan & Support) -->
+            <div class="small-box bg-primary">
+              <div class="inner">
+                <h3>{{ $stats['total_pesan'] }}</h3>
+                <p>Total Pesan</p>
+                <span class="subtext">{{ $stats['total_support'] }} Tiket customer support</span>
+              </div>
+              <div class="icon">
+                <i class='bx bx-support'></i>
+              </div>
+              <button type="button" class="small-box-footer" onclick="switchAdminTab('tab-support')">
                 Lihat daftar <i class='bx bx-right-arrow-circle'></i>
               </button>
             </div>
@@ -404,6 +453,42 @@
                   @endforelse
                 </tbody>
               </table>
+            </div>
+          </div>
+          <!-- 12 Log Aktivitas Terbaru Platform -->
+          <div class="panel-card" style="margin-top: 24px;">
+            <div class="panel-card-header">
+              <h3 class="panel-card-title">
+                <i class='bx bx-pulse' style="color: #2E8B3D;"></i>
+                <span>Log Aktivitas Terbaru (12 Aktivitas)</span>
+              </h3>
+              <span style="font-size: 0.8rem; color: #6C757D;">Gabungan peristiwa akun, pesanan, ulasan, dan chat/support</span>
+            </div>
+            <div class="activity-log-timeline" style="padding: 12px 18px;">
+              @forelse($activityLogs as $log)
+                <div class="activity-log-item">
+                  <div class="activity-log-icon">
+                    <i class='bx {{ $log['icon'] }}'></i>
+                  </div>
+                  <div class="activity-log-content">
+                    <div class="activity-log-title">
+                      <span>{{ $log['title'] }}</span>
+                      <span class="badge-adminlte {{ $log['badge_class'] }}" style="font-size: 0.65rem; padding: 1px 5px;">{{ $log['badge_label'] }}</span>
+                    </div>
+                    <div class="activity-log-desc">{{ $log['desc'] }}</div>
+                    <div class="activity-log-meta">
+                      <i class='bx bx-time'></i>
+                      <span>{{ $log['time'] ? $log['time']->diffForHumans() : '-' }}</span>
+                      <span>•</span>
+                      <span style="font-weight: 600;">{{ $log['status'] }}</span>
+                    </div>
+                  </div>
+                </div>
+              @empty
+                <div style="text-align: center; color: #6C757D; font-size: 0.82rem; padding: 20px;">
+                  Belum ada log aktivitas terekam.
+                </div>
+              @endforelse
             </div>
           </div>
         </section>
@@ -1137,6 +1222,67 @@
           </div>
         </section>
 
+        <!-- Tab: Profil & Keamanan Admin -->
+        <section class="tab-view {{ $activeTab === 'profile' ? 'active' : '' }}" id="tab-profile">
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <h3 class="panel-card-title">
+                <i class='bx bx-user-circle'></i>
+                <span>Informasi Akun Administrator</span>
+              </h3>
+              <span style="font-size: 0.8rem; color: #6C757D;">Detail sesi administrator yang sedang aktif</span>
+            </div>
+
+            <div style="padding: 18px;" class="panel-form-grid">
+              <div>
+                <label class="form-label">Nama Administrator</label>
+                <input type="text" class="panel-input" value="{{ session('user.nama', 'Administrator') }}" readonly>
+              </div>
+              <div>
+                <label class="form-label">Email Akun</label>
+                <input type="text" class="panel-input" value="{{ session('user.email', '-') }}" readonly>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card" style="margin-top: 20px;">
+            <div class="panel-card-header">
+              <h3 class="panel-card-title">
+                <i class='bx bx-lock-alt'></i>
+                <span>Ubah Kata Sandi Administrator</span>
+              </h3>
+              <span style="font-size: 0.8rem; color: #6C757D;">Gunakan minimal 4 karakter untuk keamanan akses Panel Admin</span>
+            </div>
+
+            <div style="padding: 18px;">
+              <form action="{{ route('admin.profile.password') }}" method="POST" class="panel-form-grid">
+                @csrf
+                <div class="panel-form-full">
+                  <label class="form-label" for="adminCurrentPassword">Kata Sandi Saat Ini</label>
+                  <input type="password" name="current_password" id="adminCurrentPassword" class="panel-input" placeholder="Masukkan kata sandi saat ini" required>
+                </div>
+
+                <div>
+                  <label class="form-label" for="adminNewPassword">Kata Sandi Baru</label>
+                  <input type="password" name="password" id="adminNewPassword" class="panel-input" minlength="4" placeholder="Minimal 4 karakter" required>
+                </div>
+
+                <div>
+                  <label class="form-label" for="adminConfirmPassword">Konfirmasi Kata Sandi Baru</label>
+                  <input type="password" name="password_confirmation" id="adminConfirmPassword" class="panel-input" minlength="4" placeholder="Ulangi kata sandi baru" required>
+                </div>
+
+                <div class="panel-form-full" style="margin-top: 10px;">
+                  <button type="submit" class="btn-adminlte-green" style="padding: 9px 24px;">
+                    <i class='bx bx-key'></i>
+                    <span>Simpan Kata Sandi Baru</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
       </div>
     </main>
   </div>
@@ -1195,8 +1341,8 @@
         @csrf
         <input type="hidden" name="status" value="ditolak">
         <div>
-          <label class="form-label" for="rejectPaymentReason">Alasan Penolakan</label>
-          <input type="text" name="catatan" id="rejectPaymentReason" class="panel-input" placeholder="contoh: Foto struk buram / nominal tidak sesuai" required>
+          <label class="form-label" for="rejectPaymentReason">Alasan Penolakan (Opsional)</label>
+          <input type="text" name="catatan" id="rejectPaymentReason" class="panel-input" maxlength="255" placeholder="contoh: Foto struk buram / nominal tidak sesuai">
         </div>
 
         <div class="review-modal-actions">
@@ -1260,7 +1406,7 @@
         @csrf
         <div>
           <label class="form-label" for="supportReplyInput">Pesan Balasan</label>
-          <textarea name="isi_pesan" id="supportReplyInput" class="panel-input" rows="4" placeholder="Tuliskan jawaban bantuan atau konfirmasi untuk pelanggan..." required style="resize: vertical; width: 100%; border: 1px solid #ced4da; border-radius: 8px; padding: 10px;"></textarea>
+          <textarea name="isi_pesan" id="supportReplyInput" class="panel-input" rows="4" maxlength="1000" placeholder="Tuliskan jawaban bantuan atau konfirmasi untuk pelanggan..." required style="resize: vertical; width: 100%; border: 1px solid #ced4da; border-radius: 8px; padding: 10px;"></textarea>
         </div>
 
         <div class="review-modal-actions" style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px;">

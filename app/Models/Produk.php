@@ -6,7 +6,7 @@ use App\Models\Concerns\HasFotoUrl;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Tabel t_produk: menu/produk milik lapak dengan opsional batas stok per pesanan. */
+/** Tabel t_produk: menu/produk milik lapak dengan opsional batas maks. porsi per pesanan (`stok`, khusus pengaturan seller). */
 class Produk extends Model
 {
     use HasFotoUrl;

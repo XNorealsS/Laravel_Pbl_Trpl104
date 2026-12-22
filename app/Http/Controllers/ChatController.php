@@ -256,7 +256,7 @@ class ChatController extends Controller
             if ($produk->stok !== null && $qty > $produk->stok) {
                 return response()->json([
                     'status' => 'error',
-                    'message' => 'Jumlah pesanan untuk "' . $produk->nama_produk . '" melebihi batas stok penjual (maksimal ' . $produk->stok . ' porsi per transaksi).',
+                    'message' => 'Jumlah pesanan untuk "' . $produk->nama_produk . '" melebihi batas maksimal pemesanan (' . $produk->stok . ' porsi per pesanan).',
                 ], 422);
             }
 
@@ -356,8 +356,10 @@ class ChatController extends Controller
             'catatan_admin' => null,
         ];
 
-        if ($catatan !== '' && empty($pesanan->catatan_pembeli)) {
-            $payload['catatan_pembeli'] = $catatan;
+        if ($catatan !== '') {
+            $payload['catatan_pembeli'] = empty($pesanan->catatan_pembeli)
+                ? $catatan
+                : $pesanan->catatan_pembeli . ' | Bayar: ' . $catatan;
         }
 
         $pesanan->update($payload);
