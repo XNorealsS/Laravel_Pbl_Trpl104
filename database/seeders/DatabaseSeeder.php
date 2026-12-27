@@ -68,6 +68,7 @@ class DatabaseSeeder extends Seeder
         }
 
         $u = fn (string $id) => "https://images.unsplash.com/photo-{$id}?auto=format&fit=crop&w=800&q=80";
+        $buktiDemo = 'img/bukti-transfer-demo.png';
 
         // 4. Data Mitra UMKM & Katalog Menu (Deskripsi Logis, Akademis, dan Berbasis Value Marketing)
         $lapakData = [
@@ -97,6 +98,15 @@ class DatabaseSeeder extends Seeder
                         'img/nasi-goreng.jpg',
                         true,
                         10,
+                    ],
+                    [
+                        'Paket Ayam Bakar Madu',
+                        'Makanan Berat',
+                        18000,
+                        'Potongan paha atau dada ayam yang diungkep bumbu rempah lalu dibakar dengan olesan madu dan kecap manis hingga beraroma smokey, disajikan bersama nasi hangat, sambal terasi segar, dan lalapan. Pilihan hidangan berprotein tinggi dengan rasa manis gurih yang meresap sempurna.',
+                        $u('1598515214211-89d3c73ae83b'),
+                        false, // Sampel menu Habis untuk pengujian toggle ketersediaan (UC-07)
+                        8,
                     ],
                     [
                         'Tahu & Tempe Crispy',
@@ -262,7 +272,7 @@ class DatabaseSeeder extends Seeder
                     [
                         'Martabak Telur Bebek 3 Butir',
                         'Makanan Berat',
-                        25000,
+                        28000,
                         'Kulit martabak tipis yang digoreng garing keemasan dengan isian padat tiga butir telur bebek, daging sapi cincang berbumbu kari ringan, dan irisan daun bawang segar. Disajikan bersama kuah cuko asam manis dan acar timun sebagai hidangan malam yang gurih serta mengenyangkan.',
                         $u('1626082927389-6cd097cdc6ec'),
                         true,
@@ -287,6 +297,15 @@ class DatabaseSeeder extends Seeder
                         $u('1568901346375-23c9450c58cd'),
                         true,
                         8,
+                    ],
+                    [
+                        'Paket Combo Double Burger & Fries',
+                        'Makanan Berat',
+                        32000,
+                        'Paket bundling hemat yang memadukan satu porsi Double Beef Cheese Burger hangat dengan satu porsi French Fries Curly renyah berbumbu keju. Dirancang untuk memberikan nilai ekonomis lebih baik dibandingkan pembelian satuan bagi mahasiswa yang menginginkan santapan lengkap.',
+                        $u('1550547660-d9450f859349'),
+                        true,
+                        6,
                     ],
                     [
                         'French Fries Curly',
@@ -410,13 +429,14 @@ class DatabaseSeeder extends Seeder
             ];
         };
 
-        // 5. Riwayat Pesanan, Chat, Dukungan Pelanggan, dan Ulasan Terverifikasi
+        // 5. Riwayat Pesanan Lengkap untuk Seluruh Skenario Pengujian (F006-F009, Ulasan, Moderasi, Support)
         $wTris = $umkmMap['Warung Bu Tris'];
         $wMie = $umkmMap['Mie Aceh Bang Din'];
+        $wPisang = $umkmMap['Kedai Pisang Madu Bu Siti'];
         $wKopi = $umkmMap['Kedai Kopi Sudut'];
         $wBurger = $umkmMap['Burger Kampus Polibatam'];
 
-        // Pesanan 1: Pembayaran lunas, pesanan selesai, dan sudah diberi ulasan di Warung Bu Tris
+        // Pesanan 1: Lunas + Selesai + Sudah Diulas (Warung Bu Tris)
         $p1Items = [
             $itemLine($produkMap['Ayam Geprek Sambal Korek'], 1),
             $itemLine($produkMap['Es Teh Manis Jumbo'], 1),
@@ -427,6 +447,7 @@ class DatabaseSeeder extends Seeder
             'items_detail' => $p1Items,
             'catatan_pembeli' => 'Sambal korek tingkat pedas sedang, nasi dipisah.',
             'total_harga' => array_sum(array_column($p1Items, 'subtotal')),
+            'bukti_pembayaran' => $buktiDemo,
             'status_pembayaran' => 'lunas',
             'waktu_pembayaran' => Carbon::now()->subHours(4),
             'status' => 'selesai',
@@ -472,17 +493,54 @@ class DatabaseSeeder extends Seeder
             'disembunyikan' => false,
         ]);
 
-        // Pesanan 2: Status diproses dengan pembayaran menunggu verifikasi di Mie Aceh Bang Din
+        // Pesanan 2: Lunas + Diproses di Warung Bu Tris (Siap diuji Seller1 untuk klik "Tandai Selesai")
         $p2Items = [
+            $itemLine($produkMap['Nasi Goreng Spesial'], 2),
+            $itemLine($produkMap['Tahu & Tempe Crispy'], 1),
+        ];
+        Pesanan::create([
+            'id_pengunjung' => $pengunjung1->id_user,
+            'id_umkm' => $wTris->id_umkm,
+            'items_detail' => $p2Items,
+            'catatan_pembeli' => 'Telur ceplok setengah matang, diambil jam 12.30 WIB.',
+            'total_harga' => array_sum(array_column($p2Items, 'subtotal')),
+            'bukti_pembayaran' => $buktiDemo,
+            'status_pembayaran' => 'lunas',
+            'waktu_pembayaran' => Carbon::now()->subMinutes(45),
+            'status' => 'diproses',
+            'waktu_selesai' => null,
+        ]);
+
+        // Pesanan 3: Belum Bayar di Warung Bu Tris (Siap diuji Pengunjung1 untuk Upload Bukti Bayar)
+        $p3Items = [
+            $itemLine($produkMap['Ayam Geprek Sambal Korek'], 1),
+            $itemLine($produkMap['Tahu & Tempe Crispy'], 1),
+        ];
+        Pesanan::create([
+            'id_pengunjung' => $pengunjung1->id_user,
+            'id_umkm' => $wTris->id_umkm,
+            'items_detail' => $p3Items,
+            'catatan_pembeli' => 'Sambal dipisah, saya segera lakukan transfer QRIS.',
+            'total_harga' => array_sum(array_column($p3Items, 'subtotal')),
+            'bukti_pembayaran' => null,
+            'status_pembayaran' => 'belum_bayar',
+            'waktu_pembayaran' => null,
+            'status' => 'diproses',
+            'waktu_selesai' => null,
+        ]);
+
+        // Pesanan 4: Menunggu Verifikasi dengan Foto Struk (Siap diuji Admin & Seller2 untuk Setujui/Tolak)
+        $p4Items = [
             $itemLine($produkMap['Mie Aceh Daging Tumis'], 1),
             $itemLine($produkMap['Teh Tarik Panas / Dingin'], 1),
         ];
         Pesanan::create([
             'id_pengunjung' => $pengunjung1->id_user,
             'id_umkm' => $wMie->id_umkm,
-            'items_detail' => $p2Items,
+            'items_detail' => $p4Items,
             'catatan_pembeli' => 'Teh tarik disajikan dingin, rencana ambil pukul 12.15 WIB.',
-            'total_harga' => array_sum(array_column($p2Items, 'subtotal')),
+            'total_harga' => array_sum(array_column($p4Items, 'subtotal')),
+            'bukti_pembayaran' => $buktiDemo,
             'status_pembayaran' => 'menunggu_verifikasi',
             'waktu_pembayaran' => Carbon::now()->subMinutes(20),
             'status' => 'diproses',
@@ -493,7 +551,7 @@ class DatabaseSeeder extends Seeder
             'id_pengunjung' => $pengunjung1->id_user,
             'id_umkm' => $wMie->id_umkm,
             'pengirim' => 'pengunjung',
-            'isi_pesan' => 'Halo Bang Din, saya sudah melakukan pemesanan Mie Aceh Daging Tumis dan Teh Tarik Dingin.',
+            'isi_pesan' => 'Halo Bang Din, saya sudah melakukan pemesanan Mie Aceh Daging Tumis dan Teh Tarik Dingin serta mengunggah bukti transfer.',
             'waktu' => Carbon::now()->subMinutes(25),
         ]);
         Pesan::create([
@@ -504,17 +562,72 @@ class DatabaseSeeder extends Seeder
             'waktu' => Carbon::now()->subMinutes(18),
         ]);
 
-        // Pesanan 3: Lunas dan selesai di Kedai Kopi Sudut
-        $p3Items = [
+        // Pesanan 5: Lunas + Selesai BELUM Diulas (Siap diuji Pengunjung1 klik tombol "Beri Penilaian")
+        $p5Items = [
+            $itemLine($produkMap['Pisang Goreng Madu Wijen'], 1),
+            $itemLine($produkMap['Es Cincau Susu Gula Aren'], 1),
+        ];
+        Pesanan::create([
+            'id_pengunjung' => $pengunjung1->id_user,
+            'id_umkm' => $wPisang->id_umkm,
+            'items_detail' => $p5Items,
+            'catatan_pembeli' => 'Pisang goreng disajikan hangat, es cincau manis sedang.',
+            'total_harga' => array_sum(array_column($p5Items, 'subtotal')),
+            'bukti_pembayaran' => $buktiDemo,
+            'status_pembayaran' => 'lunas',
+            'waktu_pembayaran' => Carbon::now()->subHours(5),
+            'status' => 'selesai',
+            'waktu_selesai' => Carbon::now()->subHours(4),
+        ]);
+
+        // Pesanan 6: Menunggu Verifikasi di Warung Bu Tris (Siap diuji Seller1 & Admin untuk Verifikasi Bayar)
+        $p6Items = [
+            $itemLine($produkMap['Nasi Goreng Spesial'], 1),
+            $itemLine($produkMap['Es Teh Manis Jumbo'], 1),
+        ];
+        Pesanan::create([
+            'id_pengunjung' => $pengunjung2->id_user,
+            'id_umkm' => $wTris->id_umkm,
+            'items_detail' => $p6Items,
+            'catatan_pembeli' => 'Tidak pakai acar, mohon dipercepat untuk istirahat kelas.',
+            'total_harga' => array_sum(array_column($p6Items, 'subtotal')),
+            'bukti_pembayaran' => $buktiDemo,
+            'status_pembayaran' => 'menunggu_verifikasi',
+            'waktu_pembayaran' => Carbon::now()->subMinutes(15),
+            'status' => 'diproses',
+            'waktu_selesai' => null,
+        ]);
+
+        // Pesanan 7: Pembayaran Ditolak dengan Catatan Admin (Siap diuji Pengunjung2 untuk Upload Ulang Bukti)
+        $p7Items = [
+            $itemLine($produkMap['Risoles Smoked Beef Mayo'], 2),
+        ];
+        Pesanan::create([
+            'id_pengunjung' => $pengunjung2->id_user,
+            'id_umkm' => $wPisang->id_umkm,
+            'items_detail' => $p7Items,
+            'catatan_pembeli' => 'Diambil pukul 15.00 WIB di koridor Tower A.',
+            'total_harga' => array_sum(array_column($p7Items, 'subtotal')),
+            'bukti_pembayaran' => $buktiDemo,
+            'status_pembayaran' => 'ditolak',
+            'catatan_admin' => 'Foto struk terpotong pada bagian nominal transfer, mohon unggah ulang bukti pembayaran yang jelas.',
+            'waktu_pembayaran' => Carbon::now()->subHours(2),
+            'status' => 'diproses',
+            'waktu_selesai' => null,
+        ]);
+
+        // Pesanan 8: Lunas + Selesai + Ulasan 5 Bintang di Kedai Kopi Sudut
+        $p8Items = [
             $itemLine($produkMap['Kopi Susu Gula Aren'], 1),
             $itemLine($produkMap['Roti Toast Cokelat Keju'], 1),
         ];
-        $p3 = Pesanan::create([
+        $p8 = Pesanan::create([
             'id_pengunjung' => $pengunjung2->id_user,
             'id_umkm' => $wKopi->id_umkm,
-            'items_detail' => $p3Items,
+            'items_detail' => $p8Items,
             'catatan_pembeli' => 'Es batu normal dan roti dipotong dua bagian.',
-            'total_harga' => array_sum(array_column($p3Items, 'subtotal')),
+            'total_harga' => array_sum(array_column($p8Items, 'subtotal')),
+            'bukti_pembayaran' => $buktiDemo,
             'status_pembayaran' => 'lunas',
             'waktu_pembayaran' => Carbon::now()->subDays(1)->subMinutes(45),
             'status' => 'selesai',
@@ -522,7 +635,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         Ulasan::create([
-            'id_pesanan' => $p3->id_pesanan,
+            'id_pesanan' => $p8->id_pesanan,
             'id_pengunjung' => $pengunjung2->id_user,
             'id_umkm' => $wKopi->id_umkm,
             'rating' => 5,
@@ -531,17 +644,17 @@ class DatabaseSeeder extends Seeder
             'disembunyikan' => false,
         ]);
 
-        // Pesanan 4: Lunas dan selesai di Burger Kampus Polibatam (belum dibalas seller)
-        $p4Items = [
-            $itemLine($produkMap['Double Beef Cheese Burger'], 1),
-            $itemLine($produkMap['French Fries Curly'], 1),
+        // Pesanan 9: Lunas + Selesai + Ulasan 4 Bintang Belum Dibalas Seller di Burger Kampus
+        $p9Items = [
+            $itemLine($produkMap['Paket Combo Double Burger & Fries'], 1),
         ];
-        $p4 = Pesanan::create([
+        $p9 = Pesanan::create([
             'id_pengunjung' => $pengunjung3->id_user,
             'id_umkm' => $wBurger->id_umkm,
-            'items_detail' => $p4Items,
+            'items_detail' => $p9Items,
             'catatan_pembeli' => 'Saus sambal dan saus tomat dipisah.',
-            'total_harga' => array_sum(array_column($p4Items, 'subtotal')),
+            'total_harga' => array_sum(array_column($p9Items, 'subtotal')),
+            'bukti_pembayaran' => $buktiDemo,
             'status_pembayaran' => 'lunas',
             'waktu_pembayaran' => Carbon::now()->subDays(2)->subMinutes(30),
             'status' => 'selesai',
@@ -549,7 +662,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         Ulasan::create([
-            'id_pesanan' => $p4->id_pesanan,
+            'id_pesanan' => $p9->id_pesanan,
             'id_pengunjung' => $pengunjung3->id_user,
             'id_umkm' => $wBurger->id_umkm,
             'rating' => 4,
@@ -558,7 +671,34 @@ class DatabaseSeeder extends Seeder
             'disembunyikan' => false,
         ]);
 
-        // Contoh tiket Customer Support untuk Panel Administrator
+        // Pesanan 10: Lunas + Selesai + Contoh Ulasan Termoderasi (Disembunyikan Admin) di Warung Bu Tris
+        $p10Items = [
+            $itemLine($produkMap['Nasi Goreng Spesial'], 1),
+        ];
+        $p10 = Pesanan::create([
+            'id_pengunjung' => $pengunjung3->id_user,
+            'id_umkm' => $wTris->id_umkm,
+            'items_detail' => $p10Items,
+            'catatan_pembeli' => 'Pedas sedang.',
+            'total_harga' => array_sum(array_column($p10Items, 'subtotal')),
+            'bukti_pembayaran' => $buktiDemo,
+            'status_pembayaran' => 'lunas',
+            'waktu_pembayaran' => Carbon::now()->subDays(3)->subMinutes(30),
+            'status' => 'selesai',
+            'waktu_selesai' => Carbon::now()->subDays(3),
+        ]);
+
+        Ulasan::create([
+            'id_pesanan' => $p10->id_pesanan,
+            'id_pengunjung' => $pengunjung3->id_user,
+            'id_umkm' => $wTris->id_umkm,
+            'rating' => 2,
+            'komentar' => 'Contoh ulasan uji coba yang disembunyikan melalui fitur moderasi Administrator.',
+            'balasan_seller' => null,
+            'disembunyikan' => true,
+        ]);
+
+        // 6. Contoh Tiket Customer Support (1 Terjawab & 1 Terbuka Menunggu Balasan Admin)
         Pesan::create([
             'id_pengunjung' => $pengunjung2->id_user,
             'id_umkm' => null,
@@ -574,6 +714,14 @@ class DatabaseSeeder extends Seeder
             'isi_pesan' => 'Halo Kak Nadira, verifikasi bukti pembayaran dilakukan pada jam operasional kampus maksimal dalam 5 hingga 15 menit setelah unggahan diterima.',
             'tipe_pesan' => 'support',
             'waktu' => Carbon::now()->subHours(5)->subMinutes(52),
+        ]);
+        Pesan::create([
+            'id_pengunjung' => $pengunjung1->id_user,
+            'id_umkm' => null,
+            'pengirim' => 'pengunjung',
+            'isi_pesan' => 'Selamat siang Admin, mohon bantuan pengecekan verifikasi pembayaran pesanan saya di Mie Aceh Bang Din.',
+            'tipe_pesan' => 'support',
+            'waktu' => Carbon::now()->subMinutes(10),
         ]);
     }
 }

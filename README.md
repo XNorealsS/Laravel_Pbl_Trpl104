@@ -50,16 +50,18 @@ Untuk pengembangan lokal:
 php artisan serve
 ```
 
-## Akun Bawaan Seeder
+## Akun & Data Uji Bawaan Seeder
 
-Setelah menjalankan `php artisan migrate --seed`, tersedia akun berikut untuk pengujian (kata sandi default: `password`):
+Setelah menjalankan `php artisan migrate --seed`, seluruh data uji telah tersedia (kata sandi default: `password`):
 
-| Peran | Email | Keterangan |
+| Peran | Email | Skenario Siap Uji |
 |---|---|---|
-| Administrator | `admin@jajanria.test` | Pengelola platform |
-| Seller (Terverifikasi) | `seller1@jajanria.test` s.d. `seller7@jajanria.test` | 7 mitra UMKM aktif (6 sekitar kampus, 1 luar kampus) |
-| Seller (Menunggu Verifikasi) | `seller8@jajanria.test` | Uji alur verifikasi mitra oleh Admin |
-| Pengunjung | `pengunjung1@jajanria.test` s.d. `pengunjung3@jajanria.test` | Akun pembeli dengan riwayat pesanan dan ulasan |
+| Administrator | `admin@jajanria.test` | Verifikasi mitra baru (`Seblak Teh Rani`), verifikasi bukti transfer (`menunggu_verifikasi` + sampel struk), moderasi ulasan (tampil & disembunyikan), serta tiket Customer Support terbuka |
+| Seller Utama (Terverifikasi) | `seller1@jajanria.test` | Warung Bu Tris: menu tersedia & habis (`Paket Ayam Bakar Madu`), pesanan `belum_bayar`, `menunggu_verifikasi`, `lunas + diproses` (siap klik **Selesai**), dan riwayat ulasan |
+| Seller Lainnya (Terverifikasi) | `seller2@jajanria.test` s.d. `seller7@jajanria.test` | 5 area kampus lainnya + 1 lapak luar kampus (`Warung Sate Cak Har`, Nagoya) serta menu lintas 3 rentang harga (`Hemat`, `Sedang`, `Spesial > Rp 25.000`) |
+| Seller (Menunggu Verifikasi) | `seller8@jajanria.test` | Uji penolakan login sebelum verifikasi & persetujuan mitra oleh Admin |
+| Pengunjung Utama | `pengunjung1@jajanria.test` | Riwayat pesanan lengkap: `belum_bayar` (uji upload struk), `menunggu_verifikasi`, `lunas + diproses`, `lunas + selesai` belum diulas (tombol **Beri Penilaian** langsung aktif), dan `selesai` sudah diulas |
+| Pengunjung Lainnya | `pengunjung2@jajanria.test`, `pengunjung3@jajanria.test` | Termasuk pesanan berstatus `ditolak` beserta catatan alasan untuk uji unggah ulang bukti bayar |
 
 > Ganti seluruh kata sandi akun bawaan sebelum digunakan pada server publik.
 
