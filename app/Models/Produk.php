@@ -6,7 +6,7 @@ use App\Models\Concerns\HasFotoUrl;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Tabel t_produk: menu/produk milik lapak dengan opsional batas maks. porsi per pesanan (`stok`, khusus pengaturan seller). */
+/** Tabel t_produk: menu/produk milik lapak dengan opsional batas maks. porsi per pesanan (`maks_pesanan`, khusus pengaturan seller). */
 class Produk extends Model
 {
     use HasFotoUrl;
@@ -16,12 +16,12 @@ class Produk extends Model
 
     protected $fillable = [
         'id_umkm', 'id_kategori', 'nama_produk', 'foto_produk',
-        'deskripsi', 'harga', 'stok', 'tersedia',
+        'deskripsi', 'harga', 'maks_pesanan', 'tersedia',
     ];
 
     protected $casts = [
         'harga' => 'float',
-        'stok' => 'integer',
+        'maks_pesanan' => 'integer',
         'tersedia' => 'boolean',
     ];
 

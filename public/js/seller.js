@@ -81,7 +81,7 @@ function switchSellerTab(tabId) {
     },
     'tab-products': {
       title: 'Kelola Menu & Katalog Produk (CRUD)',
-      subtitle: 'Tambah menu baru, atur harga jajanan, ubah foto, dan kelola stok tersedia.',
+      subtitle: 'Tambah menu baru, atur harga jajanan, ubah foto, dan kelola ketersediaan menu.',
       breadcrumb: 'Kelola Menu'
     },
     'tab-orders': {
@@ -156,13 +156,13 @@ let currentEditProductFotoUrl = '';
 
 function resetAddProductPhotoPreview() {
   const input = document.getElementById('prodPhotoInput');
-  const stokInput = document.getElementById('prodStokInput');
+  const maksPesananInput = document.getElementById('prodMaksPesananInput');
   const wrap = document.getElementById('prodPhotoPreviewWrap');
   const img = document.getElementById('prodPhotoPreview');
   const clearBtn = document.getElementById('btnClearProdPhoto');
   const errEl = document.getElementById('prodPhotoError');
   if (input) input.value = '';
-  if (stokInput) stokInput.value = '';
+  if (maksPesananInput) maksPesananInput.value = '';
   if (img) img.src = '';
   if (wrap) wrap.style.display = 'none';
   if (clearBtn) clearBtn.style.display = 'none';
@@ -255,8 +255,8 @@ window.openEditProductModal = function(produk, fotoUrl = '') {
   document.getElementById('editProdCategory').value = produk.id_kategori || '';
   document.getElementById('editProdDesc').value = produk.deskripsi || '';
 
-  const stokInput = document.getElementById('editProdStok');
-  if (stokInput) stokInput.value = (produk.stok !== null && produk.stok !== undefined) ? produk.stok : '';
+  const maksPesananInput = document.getElementById('editProdMaksPesanan');
+  if (maksPesananInput) maksPesananInput.value = (produk.maks_pesanan !== null && produk.maks_pesanan !== undefined) ? produk.maks_pesanan : '';
 
   const availCheckbox = document.getElementById('editProdAvailable');
   if (availCheckbox) availCheckbox.checked = Boolean(produk.tersedia);

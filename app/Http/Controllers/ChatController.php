@@ -246,17 +246,17 @@ class ChatController extends Controller
                 ], 422);
             }
 
-            if (!$produk->tersedia || ($produk->stok !== null && $produk->stok <= 0)) {
+            if (!$produk->tersedia || ($produk->maks_pesanan !== null && $produk->maks_pesanan <= 0)) {
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Menu "' . $produk->nama_produk . '" sedang habis / tidak tersedia.',
                 ], 422);
             }
 
-            if ($produk->stok !== null && $qty > $produk->stok) {
+            if ($produk->maks_pesanan !== null && $qty > $produk->maks_pesanan) {
                 return response()->json([
                     'status' => 'error',
-                    'message' => 'Jumlah pesanan untuk "' . $produk->nama_produk . '" melebihi batas maksimal pemesanan (' . $produk->stok . ' porsi per pesanan).',
+                    'message' => 'Jumlah pesanan untuk "' . $produk->nama_produk . '" melebihi batas maksimal pemesanan (' . $produk->maks_pesanan . ' porsi per pesanan).',
                 ], 422);
             }
 

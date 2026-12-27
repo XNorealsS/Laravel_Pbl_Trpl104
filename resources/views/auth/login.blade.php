@@ -141,28 +141,6 @@
           </button>
         </div>
 
-        <!-- Akses Cepat Pengujian Peran (Demo Penguji / Dosen) -->
-        <div style="margin-top: 18px; padding-top: 14px; border-top: 1px dashed #e5e7eb; text-align: center;">
-          <span style="display: block; font-size: .75rem; font-weight: 700; color: #6b7280; margin-bottom: 8px;">AKSES CEPAT PENGUJIAN PERAN:</span>
-          <div style="display: flex; gap: 6px; justify-content: center; flex-wrap: wrap;">
-            <form action="{{ route('login') }}" method="POST" style="display:inline;">
-              @csrf
-              <input type="hidden" name="quick_role" value="pengunjung">
-              <button type="submit" style="padding: 6px 12px; font-size: .76rem; font-weight: 700; border-radius: 999px; border: 1px solid #10b981; background: #ecfdf5; color: #047857; cursor: pointer;">Pengunjung</button>
-            </form>
-            <form action="{{ route('login') }}" method="POST" style="display:inline;">
-              @csrf
-              <input type="hidden" name="quick_role" value="seller">
-              <button type="submit" style="padding: 6px 12px; font-size: .76rem; font-weight: 700; border-radius: 999px; border: 1px solid #3b82f6; background: #eff6ff; color: #1d4ed8; cursor: pointer;">Seller</button>
-            </form>
-            <form action="{{ route('login') }}" method="POST" style="display:inline;">
-              @csrf
-              <input type="hidden" name="quick_role" value="admin">
-              <button type="submit" style="padding: 6px 12px; font-size: .76rem; font-weight: 700; border-radius: 999px; border: 1px solid #8b5cf6; background: #f5f3ff; color: #6d28d9; cursor: pointer;">Admin</button>
-            </form>
-          </div>
-        </div>
-
       </div>
     </div>
   </div>

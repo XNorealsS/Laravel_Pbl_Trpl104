@@ -114,8 +114,8 @@
           </ul>
         </div>
         <div>
-          <h3 class="footer-title">Catatan PBL</h3>
-          <p class="footer-text">JajanRia adalah platform etalase non-transaksional. Seluruh komunikasi pesanan dilakukan langsung antara pembeli dan penjual melalui fitur chat internal.</p>
+          <h3 class="footer-title">Tentang Platform</h3>
+          <p class="footer-text">JajanRia memfasilitasi pemesanan kuliner UMKM kampus secara langsung dengan verifikasi bukti transfer, pengambilan mandiri (Self Pick-Up), dan ulasan terverifikasi.</p>
         </div>
       </div>
       <div class="footer-bottom">&copy; {{ date('Y') }} JajanRia &middot; PBL TRPL 104 Politeknik Negeri Batam</div>

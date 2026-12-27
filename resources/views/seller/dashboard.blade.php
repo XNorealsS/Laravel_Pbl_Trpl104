@@ -412,8 +412,8 @@
                           Rp {{ number_format($p->harga, 0, ',', '.') }}
                         </strong>
                         <div style="font-size: 0.74rem; color: #4B5563; margin-top: 2px;">
-                          @if($p->stok !== null)
-                            Batas pesan: {{ $p->stok }} porsi/pesanan
+                          @if($p->maks_pesanan !== null)
+                            Batas pesan: {{ $p->maks_pesanan }} porsi/pesanan
                           @else
                             Batas pesan: Tanpa batas
                           @endif
@@ -824,8 +824,8 @@
         </div>
 
         <div>
-          <label class="form-label" for="prodStokInput">Batas Maks. Porsi per Pesanan (Opsional)</label>
-          <input type="number" name="stok" id="prodStokInput" class="panel-input" placeholder="Kosongkan jika tanpa batas (contoh: 10)" min="0" max="999">
+          <label class="form-label" for="prodMaksPesananInput">Batas Maks. Porsi per Pesanan (Opsional)</label>
+          <input type="number" name="maks_pesanan" id="prodMaksPesananInput" class="panel-input" placeholder="Kosongkan jika tanpa batas (contoh: 10)" min="0" max="999">
           <small style="display: block; margin-top: 4px; font-size: 0.74rem; color: #6C757D;">Opsional &amp; hanya diatur oleh penjual (tidak ditampilkan di etalase pembeli). Membatasi jumlah maksimal porsi per pesanan dan tidak berkurang otomatis.</small>
         </div>
 
@@ -901,8 +901,8 @@
         </div>
 
         <div>
-          <label class="form-label" for="editProdStok">Batas Maks. Porsi per Pesanan (Opsional)</label>
-          <input type="number" name="stok" id="editProdStok" class="panel-input" placeholder="Kosongkan jika tanpa batas" min="0" max="999">
+          <label class="form-label" for="editProdMaksPesanan">Batas Maks. Porsi per Pesanan (Opsional)</label>
+          <input type="number" name="maks_pesanan" id="editProdMaksPesanan" class="panel-input" placeholder="Kosongkan jika tanpa batas" min="0" max="999">
           <small style="display: block; margin-top: 4px; font-size: 0.74rem; color: #6C757D;">Opsional &amp; hanya untuk pengaturan penjual (tidak tampil di pembeli). Membatasi maksimal porsi per pesanan; kosongkan bila tanpa batas.</small>
         </div>
 

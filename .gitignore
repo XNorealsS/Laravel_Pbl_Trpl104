@@ -33,3 +33,10 @@ antislop.md
 .agent/
 .agents/
 .github/copilot-instructions.md
+
+# Local academic reports, demo workspace, and audit scratch
+*.docx
+*.pdf
+Format laporan*
+/demo-video
+/anti-slop

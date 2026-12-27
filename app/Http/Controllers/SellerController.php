@@ -114,7 +114,7 @@ class SellerController extends Controller
             'nama_produk' => 'required|string|max:150',
             'id_kategori' => 'required|integer',
             'harga' => 'required|numeric|min:0',
-            'stok' => 'nullable|integer|min:0|max:999',
+            'maks_pesanan' => 'nullable|integer|min:0|max:999',
             'deskripsi' => 'nullable|string',
             'foto_produk' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
         ]);
@@ -131,7 +131,7 @@ class SellerController extends Controller
             'id_kategori' => $data['id_kategori'],
             'nama_produk' => $data['nama_produk'],
             'harga' => $data['harga'],
-            'stok' => $request->filled('stok') ? (int) $data['stok'] : null,
+            'maks_pesanan' => $request->filled('maks_pesanan') ? (int) $data['maks_pesanan'] : null,
             'deskripsi' => $data['deskripsi'] ?? null,
             'foto_produk' => $fotoPath,
             'tersedia' => true,
@@ -149,7 +149,7 @@ class SellerController extends Controller
             'nama_produk' => 'required|string|max:150',
             'id_kategori' => 'required|integer',
             'harga' => 'required|numeric|min:0',
-            'stok' => 'nullable|integer|min:0|max:999',
+            'maks_pesanan' => 'nullable|integer|min:0|max:999',
             'deskripsi' => 'nullable|string',
             'foto_produk' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
         ]);
@@ -165,7 +165,7 @@ class SellerController extends Controller
             'nama_produk' => $data['nama_produk'],
             'id_kategori' => $data['id_kategori'],
             'harga' => $data['harga'],
-            'stok' => $request->filled('stok') ? (int) $data['stok'] : null,
+            'maks_pesanan' => $request->filled('maks_pesanan') ? (int) $data['maks_pesanan'] : null,
             'deskripsi' => $data['deskripsi'] ?? null,
             'foto_produk' => $fotoPath,
             'tersedia' => $request->has('tersedia'),
@@ -292,21 +292,6 @@ class SellerController extends Controller
 
         return $this->redirectToTab($request, 'reviews')->with('success', 'Tanggapan ulasan berhasil disimpan!');
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    
 
     private function resolveTab(?string $tab, string $default = 'overview'): string
     {

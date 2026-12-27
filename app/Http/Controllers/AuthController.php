@@ -20,54 +20,17 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $provider = $request->input('provider');
-        $quickRole = $request->input('quick_role');
+        $credentials = $request->validate([
+            'email' => 'required|email|max:100',
+            'password' => 'required|string',
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'password.required' => 'Kata sandi wajib diisi.',
+        ]);
 
-        // Akses cepat demo dan pengujian per peran
-        if ($provider === 'google' || $quickRole === 'pengunjung') {
-            $user = Pengguna::where('role', 'pengunjung')->where('is_active', true)->first();
-
-            if (!$user) {
-                $user = Pengguna::create([
-                    'nama' => 'Pengunjung Google',
-                    'email' => 'pengunjung@jajanria.test',
-                    'password' => 'password',
-                    'role' => 'pengunjung',
-                    'status_verifikasi' => 'terverifikasi',
-                    'is_active' => true,
-                ]);
-            }
-
-            $this->setUserSession($user);
-            return redirect()->route('landing')
-                ->with('success', 'Berhasil masuk dengan akun Google! Fitur chat tersedia di pojok kanan bawah.');
-        }
-
-        if ($quickRole === 'seller') {
-            $user = Pengguna::where('role', 'seller')
-                ->where('status_verifikasi', 'terverifikasi')
-                ->where('is_active', true)
-                ->first();
-
-            if (!$user) {
-                return back()->with('error', 'Belum ada akun Seller aktif dan terverifikasi untuk akses cepat.');   
-            }
-
-            $this->setUserSession($user);
-            return redirect()->route('seller')->with('success', 'Selamat datang di Dashboard Seller!');
-        }
-
-        if ($quickRole === 'admin') {
-            $user = Pengguna::where('role', 'admin')->where('is_active', true)->first();
-
-            if ($user) {
-                $this->setUserSession($user);
-                return redirect()->route('admin')->with('success', 'Selamat datang di Panel Admin JajanRia!');
-            }
-        }
-
-        $email = trim((string) $request->input('email', ''));
-        $password = (string) $request->input('password', '');
+        $email = strtolower(trim($credentials['email']));
+        $password = $credentials['password'];
         $user = Pengguna::where('email', $email)->first();
 
         if (!$user || empty($user->password) || !Hash::check($password, $user->password)) {
@@ -86,6 +49,7 @@ class AuthController extends Controller
             return back()->with('error', 'Mohon maaf, pengajuan pendaftaran Seller Anda ditolak oleh Admin.');
         }
 
+        $request->session()->regenerate();
         $this->setUserSession($user);
 
         if ($user->role === 'seller') {
@@ -221,9 +185,12 @@ class AuthController extends Controller
         ]);
     }
 
-    public function logout()
+    public function logout(Request $request)
     {
         session()->forget('user');
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
         return redirect()->route('landing')->with('info', 'Anda telah keluar dari akun.');
     }
 

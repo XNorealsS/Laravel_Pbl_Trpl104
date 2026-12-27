@@ -136,7 +136,7 @@
 
       <div class="store-menu-grid">
         @foreach($items as $p)
-          @php $bisaDipesan = $p->tersedia && ($p->stok === null || $p->stok > 0); @endphp
+          @php $bisaDipesan = $p->tersedia && ($p->maks_pesanan === null || $p->maks_pesanan > 0); @endphp
           <article class="store-item-card {{ $bisaDipesan ? '' : 'is-habis' }}">
             <div class="store-item-content">
               <div class="store-item-top">
@@ -165,7 +165,7 @@
               </div>
 
               @if($bisaDipesan)
-                <div class="cart-item-ctrl" data-id="{{ $p->id_produk }}" data-nama="{{ $p->nama_produk }}" data-harga="{{ $p->harga }}" data-stok="{{ $p->stok ?? '' }}" data-umkm="{{ $umkm->id_umkm }}">
+                <div class="cart-item-ctrl" data-id="{{ $p->id_produk }}" data-nama="{{ $p->nama_produk }}" data-harga="{{ $p->harga }}" data-maks-pesanan="{{ $p->maks_pesanan ?? '' }}" data-umkm="{{ $umkm->id_umkm }}">
                   <button type="button" class="btn-cart-add" id="btnAdd-{{ $p->id_produk }}" onclick="window.tambahKeKeranjang({{ $p->id_produk }}, '{{ addslashes($p->nama_produk) }}', {{ $p->harga }}, {{ $umkm->id_umkm }})">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                     <span>Tambah</span>
@@ -391,10 +391,10 @@
       return 'Rp ' + Number(num).toLocaleString('id-ID');
     }
 
-    function getMaxStok(prodId) {
+    function getMaksPesanan(prodId) {
       const ctrl = document.querySelector('.cart-item-ctrl[data-umkm="' + umkmId + '"][data-id="' + prodId + '"]');
       if (!ctrl) return null;
-      const raw = ctrl.getAttribute('data-stok');
+      const raw = ctrl.getAttribute('data-maks-pesanan');
       if (raw === null || raw === '') return null;
       const parsed = parseInt(raw, 10);
       return Number.isNaN(parsed) ? null : parsed;
@@ -407,21 +407,21 @@
       let totalQty = 0;
       let totalPrice = 0;
 
-      // Update semua tombol / stepper di halaman & sesuaikan jika melebihi batas stok terbaru
+      // Update semua tombol / stepper di halaman & sesuaikan jika melebihi batas maksimal pesanan
       document.querySelectorAll('.cart-item-ctrl[data-umkm="' + umkmId + '"]').forEach(ctrl => {
         const prodId = ctrl.getAttribute('data-id');
-        const maxStok = getMaxStok(prodId);
+        const maksPesanan = getMaksPesanan(prodId);
         const btnAdd = document.getElementById('btnAdd-' + prodId);
         const stepper = document.getElementById('stepper-' + prodId);
         const qtyVal = document.getElementById('qtyVal-' + prodId);
         const btnPlus = document.getElementById('btnPlus-' + prodId);
 
         const current = items[prodId];
-        if (current && maxStok !== null && current.qty > maxStok) {
-          if (maxStok <= 0) {
+        if (current && maksPesanan !== null && current.qty > maksPesanan) {
+          if (maksPesanan <= 0) {
             delete items[prodId];
           } else {
-            current.qty = maxStok;
+            current.qty = maksPesanan;
           }
           cartAdjusted = true;
         }
@@ -432,9 +432,9 @@
           if (stepper) stepper.style.display = 'inline-flex';
           if (qtyVal) qtyVal.textContent = activeItem.qty;
           if (btnPlus) {
-            const atLimit = maxStok !== null && activeItem.qty >= maxStok;
+            const atLimit = maksPesanan !== null && activeItem.qty >= maksPesanan;
             btnPlus.disabled = atLimit;
-            btnPlus.title = atLimit ? ('Maksimal ' + maxStok + ' porsi per pesanan') : 'Tambah porsi';
+            btnPlus.title = atLimit ? ('Maksimal ' + maksPesanan + ' porsi per pesanan') : 'Tambah porsi';
           }
         } else {
           if (btnAdd) btnAdd.style.display = 'inline-flex';
@@ -472,8 +472,8 @@
 
     window.tambahKeKeranjang = function(id, nama, harga, storeId) {
       if (storeId !== umkmId) return;
-      const maxStok = getMaxStok(id);
-      if (maxStok !== null && maxStok <= 0) return;
+      const maksPesanan = getMaksPesanan(id);
+      if (maksPesanan !== null && maksPesanan <= 0) return;
 
       const cart = getCart();
       if (!cart.items) cart.items = {};
@@ -481,8 +481,8 @@
       if (!cart.items[id]) {
         cart.items[id] = { id_produk: id, nama_produk: nama, harga: harga, qty: 1 };
       } else {
-        if (maxStok !== null && cart.items[id].qty >= maxStok) {
-          alert('Maksimal pemesanan untuk "' + nama + '" adalah ' + maxStok + ' porsi per pesanan.');
+        if (maksPesanan !== null && cart.items[id].qty >= maksPesanan) {
+          alert('Maksimal pemesanan untuk "' + nama + '" adalah ' + maksPesanan + ' porsi per pesanan.');
           return;
         }
         cart.items[id].qty += 1;
@@ -496,10 +496,10 @@
       const cart = getCart();
       if (!cart.items || !cart.items[id]) return;
 
-      const maxStok = getMaxStok(id);
+      const maksPesanan = getMaksPesanan(id);
       const nextQty = cart.items[id].qty + delta;
-      if (delta > 0 && maxStok !== null && nextQty > maxStok) {
-        alert('Maksimal pemesanan untuk "' + cart.items[id].nama_produk + '" adalah ' + maxStok + ' porsi per pesanan.');
+      if (delta > 0 && maksPesanan !== null && nextQty > maksPesanan) {
+        alert('Maksimal pemesanan untuk "' + cart.items[id].nama_produk + '" adalah ' + maksPesanan + ' porsi per pesanan.');
         return;
       }
 
